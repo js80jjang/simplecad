@@ -9,7 +9,9 @@
 3. **작업 시작 때 main 최신을 합치기**: `git fetch origin` → `git merge origin/main`(이 폴더에서, 충돌은 본앱 파일이면 main 쪽으로).
 4. **버전·새 소식은 실측 앱 것만**: `measure/index.html`의 `VER`, 실측 패치 노트(`measure/patch-notes.js`, 아직 없으면 만들어 씀), 서비스 워커 `measure/sw.js`의 `CACHE`(`simplemeasure-vN`)를 올림. 본앱 `patch-notes.js`·`sw.js`는 건드리지 않음.
 5. **커밋 메시지 앞에 `실측:`** (한국어). 커밋은 measure-app 브랜치에.
-6. **올리기(push)·main에 합치기는 사용자가 "올려줘"라고 할 때만.** 안정화 전이라 원격에 안 올리는 게 기본. 올릴 때는 GitHub Desktop(simplecad 저장소에서 브랜치 고름)으로 — 명령줄 push 인증 불가.
+6. **올리기(push)·main에 합치기는 사용자가 "올려줘"라고 할 때만.** 안정화 전이라 원격에 안 올리는 게 기본.
+   올릴 때는 **명령줄** `git push origin measure-app`(GitHub Desktop 내장 git, Git Credential Manager가 로그인 기억 — 2026-11-21 확인·사용자 확정 "앱 열지 말고 명령줄로").
+   올린 뒤 `git fetch` → `origin/measure-app`이 HEAD와 같은지 확인. 로그인 창이 뜨거나 인증 실패면 그때 사용자에게 알리고 GitHub Desktop Push origin으로.
 7. **시험 서버는 8766 번**(본앱 세션이 8765를 씀): `powershell -ExecutionPolicy Bypass -File tools\serve.ps1 -Port 8766` → http://localhost:8766/measure/ (휴대폰 크기는 브라우저 패널 resize mobile).
    PC에선 공유 창(카톡·문자)이 없어 "휴대폰에 저장"만 보임 — 실제 공유·설치 시험은 https에 올린 뒤.
 8. 대화·다음 단계 상자(요약·질문·버튼)는 모두 한국어. 고객 도면(.ceramic/.dxf)·단가 파일은 커밋하지 않음.
