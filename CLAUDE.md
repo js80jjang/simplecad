@@ -127,7 +127,7 @@
     `_prodKeyWas`(WeakMap)로 알아채 도형 `s.label`·저장 배치 `boardProds`를 옮김. 이름으로 제품 찾기는 `_prodIdxOf/_prodOf`(예전 파일의 제품명도 첫 같은 이름으로)
   - **도형마다 제품**(`s.label`=제품 구분 이름, 안 정하면 첫 제품 — `_shapeProdIdx`/`_itemProd`): 도형 선택 → 제품 줄 앞 ●(`assignProduct`).
     그룹(싱크볼 등)·이어진 선 조각 전체가 같이 바뀜, 지정하면 저장된 원판 배치는 초기화. 제품 이름 바꾸면 도형도 따라감(`_setProdName`), 제품 빼면 첫 제품으로
-  - 편집 화면: 제품 2개 이상이면 조각을 제품 색으로 옅게 + 왼쪽 아래 제품명(`_drawProdTints`), ●에 마우스 올리면 그 제품만 진하게(`_hoverProd`). 도형 속성창의 제품 선택은 없앰
+  - 편집 화면: 제품 2개 이상이면 조각을 제품 색으로 옅게 + 왼쪽 아래 제품명(`_drawProdTints`, 글자는 화면 10px 고정 = 주석 틀 `1/_annCur`, 2026-11-27 사용자 요청 "너무 크다"), ●에 마우스 올리면 그 제품만 진하게(`_hoverProd`). 도형 속성창의 제품 선택은 없앰
   - 원판 배치: 제품별로 장을 따로(`_packBoardItems` 그룹 = `_itemProd`), 장 머리글 `_boardTitle`="원판 N · 제품명", 원판 사진도 그 제품(`_boardLabel`).
     **원판 크기도 제품마다**: 제품 사이즈 칸에서(`_prodBoardSize`, 없으면 도구줄 원판 칸) → 장마다 `board.bw/bh`(`_boardDims`),
     배치 창·도면화 2쪽 칸은 가장 큰 원판 기준·장은 자기 크기로, 끌기·돌리기 한계는 그 장 유효 영역(`_bsArea`). 저장 배치는 `sig`(`_boardSizeSig`)가 같을 때만 복원
@@ -147,13 +147,19 @@
   — 저장 창 `_pickSaveFile(kind,기본위치,opts)`: 처음은 바탕화면(.ceramic)/문서(DXF), 그다음은 지난번 저장 파일 핸들(IndexedDB `scd-files`, kind별)의 폴더 + picker `id`.
     불러오기 `loadProject`도 `showOpenFilePicker`로 지난번 불러온 폴더('open', 없으면 'save' → 바탕화면), 없는 브라우저는 파일 칸 → `_loadProjectFile(file,핸들)`
   — "💾 저장"(`saveProject`, `#btn-save`, Ctrl+S) = 지금 파일 핸들 `_curFile`(`_setCurFile`: 열기 창으로 불러온 .ceramic·다른 이름으로 저장한 파일, 새로만들기·DXF·파일 칸 불러오기면 없음)에 창 없이 덮어씀(권한 `requestPermission`),
+  — 바깥에서 파일 열기(2026-11-27 사용자 요청): `_openExtFiles([{file,handle}])` = 차례로 `_loadProjectFile`(이제 Promise). 끌어 놓기 = window dragover/drop(파일일 때만, `#drop-hint` 덮개, `getAsFileSystemHandle`로 핸들 → 💾 저장이 그 파일에),
+    설치 앱 더블클릭 = manifest `file_handlers`(.ceramic, `application/x-ceramic`) + `launch_handler` focus-existing → `launchQueue.setConsumer`(처음 열 때는 load 뒤). 브라우저 패널은 PWA 없음 → 크롬 설치 앱에서 확인
     없으면 "다른 이름으로 저장"(`saveProjectAs`, `#btn-save-as`, Ctrl+Shift+S = 예전 저장 창 → 고른 파일이 `_curFile`)
+- 도면 탭(2026-11-26 사용자 요청 "오토캐드처럼 여러 탭"): `#doc-tabs`(작업 정보 줄 위, `_tabRender` — 1.2초마다 이름·● 갱신) / `_tabs[{n,data,hist,file,sig,dirty,oth,title}]`·`_tabCur`.
+  살아 있는 탭만 화면, 다른 탭은 `_tabStash`(= `_makeProjectData` 문자열 + `_hist`·`_curFile`·`_savedSig`·기타 비용 칸) → `_tabLoad`가 `_docApply`(불러오기와 공통, 단가·등급 안 건드림)로 꺼냄.
+  `_tabNew`(＋, 번호 `_tabFreeN` = "새 도면 N" 이름으로 보이는 탭(불러온 파일·업체명 탭 제외)이 안 쓰는 가장 작은 n, 하나만 남으면 n=1), `_tabClose`(✕·가운데 버튼, 저장 안 했으면 confirm, 마지막 탭은 빈 도면으로), 탭 끌어 옮기기(2026-11-27 사용자 요청) = HTML 끌기 `_tabDragStart/_tabDragOver/_tabDrop`(놓은 탭 왼쪽 절반 앞·오른쪽 절반 뒤, `.dl/.dr` 주황 선, `_tabCur`는 같은 탭을 따라감, 끄는 중엔 1.2초 갱신 멈춤), `_tabForLoad` = 불러오기·DXF 불러오기 전에 지금 탭에 내용이 있으면 새 탭. 새로 만들기는 지금 탭만 비움. beforeunload는 다른 탭 dirty도 봄.
+  새 도면 상태 변수를 만들면 `_makeProjectData`·`_docApply`에 넣어야 탭마다 따로 됨
 - 저장 안 한 변경 알림(2026-11-07 사용자 요청): `_docSig()` = 도형·제품·작업 정보·원판 배치·3D 설정 JSON('_' 속성 뺌, 화면 이동·배율·단가 제외),
   `_markSaved()` = 기준(처음 열 때 load+300ms·새로 만들기·불러오기·DXF 불러오기, 저장·다른 이름으로 저장·다운로드 저장 성공 때 `_savedSig`) → `beforeunload`에서 `_isDirty()`면 브라우저 확인 창(문구는 크롬이 정함, 저장 단추 넣을 수 없음)
 - 도형 kind: `rect`(x,y,w,h,rotation,cornerType/cornerSize,corners,groupId/groupRole/applianceType,pieceName,shapeNum,hideDims),
   `line`(x1..y2, DXF 곡선 근사면 arcR/arcMid), `circle`(cx,cy,r,holeType: faucet|outlet|cut), `arc`, `ellipse`,
   `grindregion`(밑면연마, inward, depth), `gosramark`(고스라, outward), `dimline`, `jollymark`,
-  `note`(도면 글자: x,y(가운데),text,fs=도면화 px,color — 편집 화면은 fs×0.34px 가운데 맞춤, 도면화는 줄마다 편집 화면에서 보이는 왼쪽 끝(`_noteLineLefts`, _annRef 기준 mm)에서 왼쪽 맞춤(2026-11-20 사용자 요청 "넣은 위치에 고정"), `getBBoxAny`는 편집 화면 글자 상자), `arrow`(화살표: x1..y2=촉, bend 휨, color — 그린 뒤 양 끝 점 끌기/길이 입력으로 크기 수정), `linkmark`(연결 표시: x1..y2 따라 물결 2줄, color; `vein:true` = 결 방향(2026-11-20, 편집 도구 `veinmark`·보조 칸 `#vein-sub`): `_linkWaves`가 큰 물결 한 줄(sin3πt·sinπt, 진폭 `_veinAmp` = 길이 7%, 양 끝 평평)+끝점(x2,y2)에만 화살촉을 돌려줘 선택·끌기·DXF 공통, 방향 바꾸기 `flipVein`(두 끝점 맞바꿈, 속성 칸 ⇄), 글자 `_VEIN_TXT` "결 방향"은 drawLinkMark·DXF text) — 주석이라 조각/가공비/원판 배치에서 제외
+  `note`(도면 글자: x,y(가운데),text,fs=도면화 px,color — 편집 화면은 fs×0.34px 가운데 맞춤, 도면화는 줄마다 편집 화면에서 보이는 왼쪽 끝(`_noteLineLefts`, _annRef 기준 mm)에서 왼쪽 맞춤(2026-11-20 사용자 요청 "넣은 위치에 고정"), `getBBoxAny`는 편집 화면 글자 상자. 누르기 `_noteHit` = 주석 틀(`_annRun`)에서 `_noteBoxPx` + 8px, hitTestAll pri -3(맨 먼저), 선택 도구 더블클릭 = `_noteEdit` 제자리 입력 칸 `#note-edit`(Enter 적용·Shift+Enter 줄·Esc 취소·blur 적용), 2026-11-23 사용자 요청), `arrow`(화살표: x1..y2=촉, bend 휨, color — 그린 뒤 양 끝 점 끌기/길이 입력으로 크기 수정), `linkmark`(연결 표시: x1..y2 따라 물결 2줄, color; `vein:true` = 결 방향(2026-11-20, 편집 도구 `veinmark`·보조 칸 `#vein-sub`): `_linkWaves`가 큰 물결 한 줄(sin3πt·sinπt, 진폭 `_veinAmp` = 길이 7%, 양 끝 평평)+끝점(x2,y2)에만 화살촉을 돌려줘 선택·끌기·DXF 공통, 방향 바꾸기 `flipVein`(두 끝점 맞바꿈, 속성 칸 ⇄), 글자 `_VEIN_TXT` "결 방향"은 drawLinkMark·DXF text) — 주석이라 조각/가공비/원판 배치에서 제외
 - 싱크볼/쿡탑 = `groupRole:'main'` rect (라운드=싱크볼, 직각=쿡탑) + 싱크볼은 둘레 고스라 4개
   - 둘레 고스라 넣기/빼기(2026-11-20 사용자 요청 "인셋형은 고스라 없음"): 싱크볼 도구 보조 칸 `#sinkbowl-sub`(`setSinkGosra`, `_sinkGosra`·localStorage `scd_sink_gosra`) = 새 싱크볼 기본값 + 선택한 싱크볼에 적용,
     속성 칸 `_sinkGosraRow` → `setSinkGosraSel(on)`(`_sinkAddGosra` = groupRole top/bottom/left/right 4개 + `syncGroupShapes`, `_sinkDelGosra`). 고스라 없는 싱크볼은 선택하면 본체 하나
@@ -161,6 +167,13 @@
     작으면 위치 치수(drawNestDims = 상판 변에 가까운 쪽)의 반대쪽 바깥. 사용자가 끌어 옮겼으면(dimUserOffsetW/H) 그대로
     — 묶음이 선택돼 있으면(여러 개 선택 `_onSel` = 도형 끌기 우선) 원래 치수 클릭을 건너뛰지만, 본체의 w/h 글자는 예외로 치수 편집(2026-11-04)
 - 왼쪽 도구 묶음(2026-11-07 사용자 확정): 커팅 가공(사각·타공·원형·타원형·직선 커팅) / 객체 삽입(싱크볼·쿡탑·식기세척기·음식물투입구) / 추가 가공(모서리 라운드·밑면연마·졸리컷·고스라) / 편집(트림·분할(`cut`)·치수선·연결 표시·글자 삽입(`note`)·지시선(`arrow`))
+  - 도마 `doma` 도구(2026-11-23 사용자 요청, 음식물투입구 아래) = 보조 칸 `#doma-sub` 크기(`setDomaSize`, `_DOMA_SIZES` 200×300·300×400·400×600, `_domaSize`, 넣으면 처음 크기로) → 누른 자리 가운데 R10 rect `groupRole:'main'`·`applianceType:'doma'` + 같은 groupId로 둘레 고스라 4개(`_sinkAddGosra`). 안쪽 전체 = 밑면연마: 편집 화면 `drawShape`·도면화 ③-2·DXF(`SC-GRIND` HATCH, R12는 없음)가 안을 빗금으로, 이름 "도마" + 크기 W×H를 안쪽 가운데에.
+    가공비는 도마 금액 하나만 — calcCost가 도마 groupId의 고스라·밑면연마를 건너뜀(2026-11-23 사용자 요청 "도마 개당 금액"). `fullEdge` 밑면연마(syncGroupShapes 변 전체 따라감)는 남아 있지만 도마는 안 씀(재료가 바깥 = 쿡탑·식기세척기와 같은 `_matOut` 목록, 갈색, 이름 "도마")
+    → 가공비 `_domaKey(s)` = 가장 가까운 기본 크기의 `doma1~3`(절단 가공 "도마" 줄). 단가 칸은 `_EXTRA_PRICE_ROWS`가 다섯 단가 판에 JS로 끼워 넣음(원가 4·6·8만, 업체·소비자·취급점 5·7·9만), `_FIXED_TIER_KEYS` = 원가 바꿔도 ×1.2·×1.3 안 함
+  - 모서리 R 금액(2026-11-23 사용자 요청): 사각 조각(groupId 없음)의 라운드 코너 하나마다 R 구간 `r100`(R50~100)·`r150`·`r200`·`r250`(R250 넘어도 이 단가), R50 미만은 없음 — calcCost `cnt.r*`, 오른쪽 내역은 구간마다 줄 `pl-/ps-r100…r250`(도마도 크기마다 `pl-/ps-doma1…3`, 2026-11-23 사용자 요청 "퉁치지 말고"). 밑면연마 내역: 맨 위 "밑면연마" 줄(`pl-/ps-grind`) = 세 가지 합친 표시만, "└ 100mm 미만"(`pl-/ps-grindmid` = `lenMm.grind`, 깊이 100 미만 전부·50 포함, 보통 단가)·"└ 150×150"·"└ 100mm+". 도마 단가 = 넣을 때 고른 크기 `s.domaKey`(크기 바꿔도 그대로, 없으면 예전처럼 가까운 크기). 선 조각의 호 코너는 안 셈
+  - 밑면연마 150×150 원클릭(`grind150mode`, mousedown): 누른 점 = 한 꼭짓점, 네 방향 중 150×150 안 5×5 점이 재료(`_inAnyPiece`, 타공부 제외)에 가장 많이 드는 쪽으로(2026-11-23 사용자 요청 "클릭 점 내부로") — 가로 변이면 가로 띠 + inward = 세로 방향
+  - 밑면연마 "100mm+ 모드" 단추는 없앰(2026-11-23) — 150×150 원클릭만, 깊이 100 이상 띠는 calcCost가 계속 grind100 단가로
+  - 세면볼 `basin` 도구(2026-11-27 사용자 요청, 싱크볼 아래) = 누른 자리 가운데 490×310 R14 싱크볼 rect(`applianceType:'sink'` + `basin:true`, `_sinkGosra`면 둘레 고스라) → 가공비 `cnt.basin` × 싱크볼 단가(`pl-/ps-basin` 줄), 이름 "세면볼"(`_objName`·도면화 ③-2)
   - 식기세척기(상부개폐형) `dishwasher` 도구 = 누른 자리 가운데 470×460 `groupRole:'main'`·`applianceType:'dish'` rect(고스라 없음, 쿡탑처럼 재료가 바깥) → 가공비 `cnt.dish` × 쿡탑 단가(`gta('cook')`), 편집 색 보라, 도면화 이름 "식기세척기"
   - 음식물투입구 `foodhole` 도구 = 보조 칸 `#foodhole-sub` 모양(`setFoodShape`, `_foodShape` 'c'|'r', localStorage `scd_food_shape`, 2026-11-21 사용자 요청):
     사각 = 사각 타공 rect(`applianceType:'hole'`) + `food:true` 202×264(`_FOOD_RW/_FOOD_RH`, 가공비 `cnt.food`, 이름 음식물투입구, 갈색) / 원형 = `circle{holeType:'food', r:80}`(Φ160, 고스라 없음) → `cnt.food` × 단가 키 `food`(TIER_KEYS, 기본 원가 20,000 = 콘센트 타공 2배, 업체 ×1.2·소비자 ×1.3, 취급점 20,000)
@@ -174,6 +187,7 @@
   사각형 안이 아니면 감싸는 닫힌 선 조각(`_lineGroupAt`)의 선들, 어디에도 안 든 조각이면 null = 모든 도형(2026-11-20 "조각끼리 꼭짓점 스냅이 안 된다" 수정). 끌기 한 번 동안 `_dssC`에 고정
   이웃 관계 치수 `_nestNeighborDims`(2026-11-19 사용자 요청 "옆 타공 중심까지 거리도", 편집 화면): 타공·객체 삽입(`_isNestItem`)마다 같은 상판 상자 안 이웃 중 왼·오른·위·아래 방향마다
   그쪽에 완전히 있고 옆 범위가 `_NEST_NB_M`(300) 안에서 겹치는 가장 가까운 하나 → 원 = 중심, 나머지 = 상자 변(`_nestRef`) 사이. 원 타공은 싱크볼 치수로 나온 싱크볼 제외.
+  객체 삽입(`_isObjIns`)에서 타공(`_isTapHole`)까지는 안 그림(2026-11-27 사용자 요청 "싱크볼은 그대로, 타공이 움직여야" — 같은 치수가 겹쳐 객체 쪽이 눌렸음).
   숨김 키 nL/nR/nT/nB(`drawGapDim`·`drawCircleGapDim`의 hk, 속성 칸 `_nbToggles`), 누르면 이웃 기준 점 상자 {x,y,w:0,h:0}로 `showGapDimInput`, 글자는 선 반대쪽(아래·오른쪽)
   도면화·DXF 타공도 같게: 가까운 외부 끝변(상판 바깥 변 `pV/pH`, DXF `refs(o)`) + 싱크볼 변(도면화 `_holeRowDims(sinkSegs,true)` 가로 치수 아래쪽, DXF `refs(o,'sink')`) — 같은 줄 타공 사이 간격은 한 번만.
   치수를 누르면 `showGapDimInput`(타원 타공 이동 포함) — "✕ 삭제" 단추(`#dim-hide-btn`) 또는 값을 안 고친 채 Delete = `hideDims[dir]`, 속성 칸 ← → ↑ ↓로 다시 켬. 묶음 선택 중에도 gap 치수는 클릭됨
@@ -199,7 +213,8 @@
     drawDims·drawDimsLine·drawDimsCircle·drawDimsEllipse·drawDimLine(치수선 도구)·drawNestDims·_drawAngleMarks·autoAdjustDims. 새 치수 그리기도 _dimDraw 안에서.
     `dimLabels` 자리는 치수 틀 좌표(화면 ÷ `_annDimCur`) — `hitDim`·치수 끌기(document mousemove, `_annRun`)·`_dimInputPopup`이 변환. 그리기 미리보기 도형도 `_annDraw`. 도면화(printRender)는 k=1. 휠 = ×1.1 / ÷1.1
   - 크기 손잡이(2026-10-30 개발판에서 만들어 합침): 선택 도형 하나(싱크볼·쿡탑 묶음이면 본체) `_rszTarget` → `drawHandles`가 손잡이(`_rszHandles`, 위치 `_rszHs`) —
-    사각형 꼭짓점 4·변 가운데 4(반대쪽 고정, 돌린 사각형은 그 축 `_rszFrame`) / 원 둘레 4(지름) / 타원 두 축 끝 / 선 양 끝. 누르면 `_rszStart`(saveHistory) → 끌기 `_rszApply`(자기 점엔 스냅 안 함) → 놓으면 `_rszEnd`
+    사각형 꼭짓점 4·변 가운데 4(반대쪽 고정, 돌린 사각형은 그 축 `_rszFrame`) / 원 둘레 4(지름) / 타원 두 축 끝 / 선 양 끝 /
+    밑면연마·고스라·졸리컷 양 끝(`_isMarkRsz`: groupId 없고 sym:false 아닌 것, 2026-11-23 사용자 요청 — 스냅 잡은 점을 원래 선에 내려 그 선 위로만, 최소 1mm). 누르면 `_rszStart`(saveHistory) → 끌기 `_rszApply`(자기 점엔 스냅 안 함) → 놓으면 `_rszEnd`
     (싱크볼 `syncGroupShapes`, 바뀌었으면 저장 배치 초기화). 끄는 중 숫자+Enter = `_rszTyped`(사각 꼭짓점 "가로,세로"·빈 쪽은 그대로, 변 = 그 치수, 원 = 지름, 타원 = 그 축 길이, 선 = 길이), Esc = 처음 크기, 마우스 옆 `_rszOverlay`
     사각 꼭짓점·타원 축 손잡이(`_rszCorner`, 싱크볼·쿡탑 포함, 타원은 잡은 축 칸부터·돌렸으면 "축1/축2")는 가로·세로 두 칸, 치수 글자 칸도 Tab = w↔h·rx↔ry — Tab(또는 , 스페이스 x)으로 `_rsz.fi` 전환, 겹쳐 보기 "가로 700 × 세로 ▏"(2026-11-03 사용자 요청)
   - 움직임 효과: `_fxScan`(redraw마다 지난번 도형 Set과 비교) → 새 도형 `_fxIn` 0.22초 나타나기, 지운 도형 `_fxOut` 0.18초 사라지기(`_fxDraw`), 대부분 새 객체(불러오기)면 효과 없음.
@@ -228,6 +243,8 @@
 - 스냅(2026-10-31 점검) `applySnap` 순서: 오브젝트 점(`snapPoints`) → 선 스냅 `_snapLinesAt`(마우스 가까이 지나는 선분만 `_snapSegs`: 선·사각형 변(회전 포함)·원,
   교차점 'x'(가장 가까운 것, 선-원 포함)·가상 교차점 'v'(`snapVirtInter`)·연장선 'ext'(`snapExtension`, 끝에서 3000 안), 보조선 `_snapGuide` → `drawSnapInd`가 점선) →
   도구별 변 붙이기(밑면연마·고스라 'edge', 타원 둘레·곡선 근사 선분 위도) → **그리드는 맨 나중**(예전엔 그리드가 먼저라 변 붙이기가 막혔음) → 직교. 끄는 중엔 자기 도형 제외(`excl`). "평행"은 아직 없음
+  - 추적 'track'(2026-11-25 사용자 요청 "싱크볼 가운데에서 70 위 수전 스냅"): 점·선 스냅이 없을 때 변 가운데(m)·중심(c) 점(3000mm 안)의 x 또는 y에 12px 안이면 그 줄에 맞춤 + `_snapGuide` 점선(밑면연마·고스라·졸리컷 도구는 안 함)
+  - 직선 커팅 조각 안 타공·객체의 위치 치수(`drawNestDims`): 사각 조각 안이 아니면 `_lineNestBox(x,y)`(감싸는 선 조각에서 그 점을 지나는 가장 가까운 왼·오른 세로 선·위·아래 가로 선 상자)를 기준 → `showGapDimInput`으로 거리 입력. 고른·올린 객체만 계산
   - `_snapCurveBit(s)`(2026-11-03 사용자 요청 "원·타원 뒤 스냅이 너무 많이 잡힌다") = 곡선 근사 선분(arcR/ellArc)·타원 둘레 표시 묶음(sym:false) → 점 스냅(`snapPoints`)·선 스냅(`_snapSegs`, 연장선·가상 교차점)에서 뺌. 점 스냅 허용 = 12px 그대로(예전 13)
   - 마그넷 `doMagnet(arr)`: 여러 개·그룹도 — 전체 상자 + 각 도형 `getEdges`(회전 포함 상자 왼·가운데·오른/위·가운데·아래, 선은 양 끝)를 다른 도형 기준에 맞춰 선택 전체를 `shiftS`(+싱크볼 `syncGroupShapes`),
     거리 = max(마그넷 mm, 10px/scale), 분홍 보조선 `magnetLineX/Y`. 마우스 줄맞춤 하늘색 `drawGuides`도 getEdges·4px
@@ -257,11 +274,18 @@
   원 `_findCornerAttach` matOutward = 원형 절단이 다른 조각 안(`_inAnyPiece`)일 때만(단독 원 조각은 안쪽 재료). 원형 절단이 조각 밖이면 `drawNestDims` 관계 치수 없음.
   도면화 밑면연마: 호에 붙은 것 = `_expHatchArc`(부채꼴 띠, 재료 쪽 `_matAt`), 곧은 띠는 `_gBands`로 모아 끝이 맞닿은 띠(같은 깊이·같은 쪽)는 `_expHatchBand`의 j1/j2로 꺾어 이음(타원 둘레)
   선 `lp`(조각 표지) = 맞댄 두 선 조각이 끝점으로 안 묶이게 — `_cutLpOk`를 `_collectBoardItems`(겹친 선 하나만·이어짐)·`_lineBoundaryGroups`가 씀. 둘째 조각 가르는 선 `cutTwin` = 편집 화면 길이 치수 하나만. 미리보기·안내 `_cutPreview`
+- 결합 도구(`join`, 분할 아래, 2026-11-23 사용자 요청): `_joinSt` 단계 — 기준 조각 클릭(`_joinFind` = `_cutFind` 변 근처 또는 안쪽 가장 작은 사각형·원·타원·닫힌 선 조각) → 붙일 조각 클릭
+  (`st.mv` = 조각 + `_joinRiders`(안에 든 것·둘레 가공 표시·같은 groupId, 기준 조각 제외), `st.h0` = 옮기기 전 기록) → 마우스 따라 실제로 옮김(`_joinSetD`), 붙일 조각 점(`_joinPts`: 사각형 꼭짓점·변 가운데·라운드 끝, 선 조각 꺾이는 점, 원·타원 사분점·중심)이
+  기준 조각 점 14px 안이면 맞춤(Alt = 안 함) → 클릭 = 놓기(`_hist`에 h0 한 번). Esc·오른쪽 클릭 `_joinCancel` = `_joinRestore`(mv0으로) 한 단계 뒤로. 미리보기 `_joinPreview`는 redraw 끝에서.
+  놓을 때 `_joinMerge(st)`(2026-11-23 사용자 요청 "붙는 부위는 커팅하면 안 되니 그 선이 없게"): 두 둘레를 반시계로 → 서로의 꼭짓점에서 변 나눔 → 반대 방향으로 겹친 구간(맞닿은 변)을 둘 다 뺌 → 남은 변을 한 고리로(넓이 = 두 조각 합일 때만, 겹침·구멍·한 점만 닿음이면 자리만)
+  → 같은 직선 곧은 변 이음 → `_cutLines`로 선 조각 하나(label = 기준 조각 것), 맞닿은 구간 위 가공 표시는 `_cutMarksAt`로 나눈 뒤 지움
 - 트림 `doTrim`: rect는 `_trimRectGeo`(90° 단위 회전 = 보이는 대로 회전 없는 rect·코너 키 돌림, 그 밖 각도 = 꼭짓점 `_pts`) +
   `_trimRectEdges`(위→오른쪽→아래→왼쪽, 클릭 판정·교점·분해가 같은 방향)로. 잘린 구간에 겹친 같은 직선 위 선은 `_trimOverlaps`로 같이 지움
 - 조각/배치: `_collectBoardItems` → `_packBoardItems` / `_restoreSavedBoards`, `showBoardLayout`, `renderBoardLayout`
   - 트림으로 생긴 호(`arc`)도 선 그룹에 들어감(2026-11-07 사용자 요청): `_arcSegs(a)` = 대리 선분(5° 간격, 짧으면 4mm 이상으로 줄임, `arcR`·가운데 `arcMid`, 도형 목록엔 없음, WeakMap 캐시로 같은 객체),
     그룹은 진짜 선을 앞에(조각 key = lines[0]). 대리 선분 → 원래 호는 `_realOf(l)` — 제품 지정·`_lineGroupAt`(끌기)·3D 구분·조각 순서·`_shapePieceMap`이 씀
+  - 닫힌 조각 안의 열린 선(2026-11-25 사용자 파일 "수전 아래 70mm 보조선"): `_collectBoardItems`가 닫힌 선 조각(`_expChain` 외곽, 칼집 선 같은 갈래가 있어도)·사각형 안이나 변 위에만 있는 열린 선 그룹은 조각에서 뺌 → `_shapePieceMap`이 감싸는 조각에 붙임.
+    `_restoreSavedBoards`는 예전에 조각이던 선(lineIds가 다 있는데 이제 어느 조각에도 없음)의 칸만 빼고 나머지 배치 복원(flip은 빼기 전 순서로 `_flip`). 가공비는 그대로(그 선도 직선 커팅 길이에 듦)
   - 조각 = 다른 사각형·닫힌 선 조각 안에 들지 않은 rect/원 + 이어진 선 그룹. 선이 사각형 안인지는 `_lineInRect`(사각형 변 위에 겹친 선은 안이 아님 — 미드웨이를 상판 변에 붙여 그려도 선 조각 유지), 같은 자리 두 번 그린 선은 하나만. 돌린 rect는 회전 포함 상자 크기(`getBBox`)로, 그리기(`_expRectPathLocal`)도 회전 포함
   - 객체 이름(2026-11-07 사용자 요청): `_boardPiece`가 타공부·타공 가운데에 `_objName(q)`(싱크볼·쿡탑·식기세척기·사각타공·타원타공·수전·콘센트·음식물, 원형 절단은 없음)을 칸에 맞게(9px 미만이면 생략),
     조각 이름·크기 글자가 객체 상자와 겹치면 조각 안 빈 곳(5% 격자, 가운데에 가까운 곳, 선 조각은 `_Minv`로 글자 상자가 조각 안인지 확인)으로 옮김.
@@ -273,6 +297,10 @@
   - 미배치 칸(2026-11-02 사용자 요청): 원판 배치 창 오른쪽 `_bsParkW` 폭(창에서만, 도면화 그림엔 없음, `_bs.parkX` = 칸 시작 px, 다음 쪽 화살표도 그 왼쪽).
     조각을 끌어 칸 위에서 놓으면(`_bs.overPark`) `_bs.parked`로, 칸 조각을 누르면 `_bs.parkDrag`(원판 배율로 커서에, 놓을 수 없는 원판이면 빨간 테두리) → 원판 위 놓기 `_bsPlaceParked`(같은 제품만·`_bsFitDims`),
     칸에서 오른쪽 클릭 = 90°. 칸 조각마다 위에 제품명(`_itemProd`, 제품 색 ■, 칸 폭에 맞게 …로 줄임). 겹침 정리 `_bsResolve`(밀어내고 그래도 겹치면 놓은 조각을 가장 가까운 빈 자리로), 빈 장 정리 `_bsCleanBoards`(빈 장도 제품 이름 유지).
+    목록 스크롤(2026-11-27 사용자 요청): `_bs.parkScroll`/`parkMax`, 목록은 `_BS_PARK_TOP`(64) 아래 잘라 그림, 휠(칸 위면 줌 대신)·오른쪽 막대 `_bs.parkBar`(끌기 `parkBarDrag`)·끄는 중 위/아래 끝 `_bsParkAuto`.
+    놓을 자리 `_bs.parkIns` = `_bsParkIns(ey)`(주황 선) — 원판에서 뺄 때·여러 개(gdrag, 처음 자리로 돌린 뒤 뺌)·칸 안에서 순서 바꾸기 모두 그 순서에 넣음
+    원판 끝 떼기(2026-11-27 사용자 요청 "끝 라인에서 걸렸다 넘어감"): 끄는 조각이 원판 유효 영역을 25px 넘게 벗어나면 `_bs.float`={ex,ey} → 원판에서 안 그리고 `_bsDrawPark` 끝에서 커서에(점선 테두리),
+    p.x/y는 마지막 원판 안 자리 그대로(칸 밖에서 놓으면 그 자리), 미배치 칸 위면 overPark
     남긴 채 닫으면 confirm → `_bsAutoPlaceParked`(같은 제품 원판 빈 자리 10mm 훑기, 없으면 그 제품 새 장)
   - 원판 장수(2026-11-03 사용자 요청 — 머리줄 단추는 보기 싫다고 해서 오른쪽 클릭 메뉴로): 원판 빈 곳 오른쪽 클릭(oncontextmenu, 조각 위는 돌리기) → `_bsCtxShow(bi)` 메뉴 `#board-ctx`
     → `_bsAddBoard(bi)` = 그 장 바로 뒤에 같은 제품 빈 장 `keep`(그룹 count·뒤 그룹 startBi `_bsShiftGroups`), `_bsDelBoard(bi)` = 그 장 빼기(조각은 `_bs.parked`로, 제품마다 최소 1장). `keep` 장은 `_bsCleanBoards`·movePieceTo가 안 지우고,
@@ -280,8 +308,16 @@
   - 선 조각 실제 모양 겹침(2026-11-20 사용자 요청 "ㄱ자 따낸 자리에 넣기"): `_bpPoly(p)` = 선 조각 외곽(`_expChain`, `_boardPiece` M과 같은 변환, 원판 유효 영역 mm), 사각형·원은 null →
     `_bsOv(a,b,g)`(상자 → 다각형 안 점·변 거리 < 간격) — `_bsResolve`·돌리기 충돌 해소·`_bsAutoPlaceParked`, `_bsHitTest`도 다각형 안만, 끌기 마그넷에 꼭짓점 후보. 자동 배치(`_packBoardItems`)는 아직 상자 기준
   - 360° 돌리기(2026-11-20 사용자 요청): `p.flip` = 180° 더(칸 안에서 a→FW−a, b→FH−b) — `_boardPiece` M/_Minv·`_3dWorldToBoard`·`_bpPoly`가 적용, 저장 배치 `flip`.
-    오른쪽 클릭 `_bsTurn(p,EW,EH)` = 0→90→180→270(rotated/flip), 안 들어가는 방향 건너뜀, 가운데 기준. 글자 ↻180°/↻270°.
-    180° 돌려도 같은 모양(`_bsSym`: 안에 타공·싱크볼 없고 코너 모두 같은 사각형, 원)은 0↔90만, 저장 배치 복원 때도 flip 버림(2026-11-20 사용자 요청 "안 돌린 조각이 ↻180°로 보여 헷갈린다")
+    오른쪽 클릭 `_bsTurn(p,EW,EH)` = 0→90→180→270(rotated/flip), 안 들어가는 방향 건너뜀, 가운데 기준. 글자는 늘 ↻0°/↻90°/↻180°/↻270°(2026-11-23 사용자 요청).
+    대칭 조각도 네 방향 모두(2026-11-23 "모든 각도로 안 돈다" — 예전 `_bsSym` 0↔90만·복원 때 flip 버림은 없앰, `_bsSym` 함수는 남아 있지만 안 씀)
+  - 여러 조각 같이 옮기기(2026-11-23 사용자 요청): Ctrl+클릭 = `_bs.multi`에 넣고 빼기(파란 점선, 먼저 눌러 둔 pickedPiece도 같이) → 그중 하나 끌기 = `_bs.gdrag` →
+    `_bsGroupMove`(모두 같은 mm, 각자 자기 원판 안으로 제한, 누른 조각만 다른 조각·끝에 10mm 붙임) → `_bsGroupDrop`(고른 것 아닌 조각만 비킴, 그래도 겹치면 처음 자리로). 장 사이 이동·미배치 칸은 하나씩만. 빈 곳 클릭 = 풀기, 빈 곳 끌기 = 범위 고르기 `_bs.rband`(걸친 조각, Ctrl = 더하기)
+  - 원판 배치 창 휠 줌(2026-11-23): `_bs.zoom`(0.5~8, 마우스 자리 고정 = 그린 뒤 `_bs.panX/panY` 보정)·가운데 버튼 끌기 `_bs.panDrag`·빈 곳 더블클릭 = 원래대로, 2장 보기 배치 계산에서 sc×zoom (targetCanvas = 도면화는 안 씀)
+  - 원판 배치 가공 표시 `_bpMarks`(2026-11-23 사용자 요청): `_boardPiece`가 조각(pc)에 딸린 밑면연마(재료 쪽 띠 빗금)·고스라 ▲(`_gosraSym` = 도면과 같은 자리·방향, 꼭지점이 변 위; ▲는 조각 바깥이라 옆 조각에 가려지므로 `_bpDefer`에 모았다가 장의 모든 조각 뒤 `_bpFlush`로 흰 테두리와 함께)·졸리컷 선+★(앞면 ☆)를 M으로 그리고 `p._mk`(px, 재료 쪽 법선)에 남김 →
+    장마다 `_bsMarkPairs`(나란·마주 봄·간격 ≤ gap+15mm·겹침 4px 넘음) = 옆 조각과 맞붙은 가공 변을 빨간 띠 + "졸리컷 ↔ 졸리컷"(둘 다 졸리컷이면 진한 빨강).
+    옮기기·지우기(2026-11-23 사용자 요청): `_pairOv[키]`(키 = 두 조각 id 정렬 + 변 방향, 파일 `boardPairOv`, 새로 만들기·불러오기에서 바꿈) = {dx,dy 글자 자리 mm(띠 가운데 기준, 멀면 점선), hide}.
+    창에서만 `_bs.pairHits`(글자 상자·✕) → mousedown `_bsPairAt` = 끌기 `_bs.pairDrag`/고르기 `_bs.pairSel`(파란 테두리 + ✕), ✕·Delete = `_bsPairHide`, 더블클릭 = 자리 처음대로, 빈 곳 오른쪽 메뉴 `_bsPairShowAll`. 창에서는 빈 자리가 없어도 글자를 가운데에 그림(도면화는 예전처럼 생략)
+    한쪽만 가공 변이어도(옆 조각 외곽 변 `p._ed` = `_boardPiece`가 남김, 선 조각은 `_bpPoly`, 원·타원 없음) "고스라 ↔ 가공 없음"(`_MK_NAME.none`) — 마주 보는 가공 변이 있으면 그쪽만. 글자는 이음선 따라 0.5→0.35→0.65… 자리 중 `p._lbox`(조각 이름·크기 글자, `_boardPiece`가 남김)·★▲·다른 띠 글자와 안 겹치는 곳, 없으면 띠만. 도면화 원판 쪽에도 같이 나옴
   - 원판 배치 창: 오른쪽 클릭 = 90° 돌리기(`p.rotated`), Shift+오른쪽 클릭 = 선 조각만 각도 입력(그린 방향 0°, 반시계 +) → `item.rot`,
     저장 배치에 `rot` 기록(`_rotBox`로 상자 다시 계산해 복원)
   - 조각이 작아 안에 크기 글자가 안 들어가면 빈 곳에 글자 + 조각을 가리키는 화살표(`_boardPiece`, `tex.board`/`tex._used`):
@@ -290,13 +326,46 @@
   - 선 조각이 그대로 원판에 안 들어가면 변 하나를 가로로 눕힌 각도 중 들어가는(면적 최소) 것으로 돌림(`item.rot/rx0/ry0`, `_boardPiece`의 `M`이 적용)
   - 유광 원판 표시 `_boardSheen`(배치 창·도면화 원판 배치 쪽, 조각까지 그린 뒤): `_prodGloss(장 제품)`>0이면 비스듬한 흰 반사 띠 2줄 + 오른쪽 위 "✦ 유광"/"✧ 반광" 표
   - 원판 배치 창(`renderBoardLayout`)은 제품 수와 상관없이 한 쪽에 2장씩(`goBoardPage` — 배치 그림(`#board-canvas-wrap`) 안쪽 좌우 가운데 큰 화살표 `.board-side-btn` #board-prev-btn/#board-next-btn, ← → 키, 머리줄엔 쪽 번호만). 쪽이 2개 이상이면 원판을 좌우 `_BS_NAVW`(72px) 안쪽에 그려 화살표가 안 가림(2026-11-20 사용자 요청 "캡처 때 걸림"), 창 폭 94vw·최대 1260px. 제품별 행 배치는 그림으로 내보낼 때(targetCanvas)만
-- 도면화 버튼 = `drawingMenu`(방식 고르기, localStorage `scd_drw_mode`, 예전 값 'one'은 'area'로):
+- **도면화는 한 가지(2026-11-24 사용자 확정)**: `drawingMenu` = "📐 도면화" 단추 + "치수 간단히" 체크 → `exportDrawingA4('board')`(mode는 늘 'board'):
+  1쪽 = 치수 없는 배치도(`shapeOnly`, 번호 넣음), 제품이 2개 이상이면 제품마다 배치도 한 쪽(`pd.layout` = 그 제품 조각만 원래 자리, `_compactPageShapes` 안 함) → 다음 쪽부터 원판마다 상세(원판 1장이어도) + 배치 안 된 조각 쪽.
+  아래 'area'/'detail' 설명은 예전 방식 기록(코드에 `_areaPages` 등은 남아 있음)
+  - 쪽 빼기·되살리기(2026-11-26 사용자 요청 "배치도를 빼되 되살릴 수 있게"): 모든 쪽(.page/.page2)에 `data-pid`(배치도 'lay'·'lay:제품', 상세 bid, 원판 배치도 'board장', 사용 제품 'prod:제품명') + `_pgDelUI`(🗑 단추·뺀 쪽 줄) →
+    창 스크립트 `_pgDelScript`가 `.gone` 토글·`opener._drwPageSetDel` → `_drwPageDel`(파일 `drawingPageDel`, 다음 도면화에서도 `.gone`으로 시작), 인쇄에서 `.gone` 숨김, `.pgno` 쪽 번호 다시 매김
+  - 구역 도면화(2026-11-26 사용자 요청 "전체 도면화인데 구역을 여러 장"): 메뉴 둘째 단추 → `_drwRegionStart`(`_drwRgn={list,a,b}`, 안내 막대 `#drw-rgn-tip` = ✅ 도면화·↶ 마지막 빼기·✕ 취소, cv capture 리스너가 다른 도구보다 먼저, 가운데 버튼 화면 옮기기는 통과,
+    redraw 끝 `_drwRegionDraw` = 번호 붙은 구역) → 끌 때마다 구역 추가, 오른쪽 클릭 = 마지막 빼기, Enter = `_drwRegionDone` → `exportDrawingA4('region',[{l,t,r,b}…])`:
+    배치도·원판 배치·사용 제품 쪽은 그대로, 상세 쪽만 구역마다(조각 상자 가운데가 든 첫 구역, `bid:'r'+i`, 압축·편집 됨) + 구역 밖 조각(`bid:'rout'`). mode 'region'(번호 넣음)
+  - 도면화 창 치수 옮기기·고정: `_drwDimOv[키]`(파일 `drawingDimOv`) = 길이 치수 {o 치수선 거리 mm, tx,ty 글자(기준 조각 원점 `_drwKeyOrg` 기준 mm)} / 지시선 {ex,ey,tx,ty,r} → `_expDim`·`_expLeader`가 자동 자리 대신 씀, 그릴 때 `_drwHits`에 지금 자리 `g`(+길이 치수 법선 n).
+    `_drwPin(pg)` = 쪽을 처음 고칠 때(조각·치수 옮기기·지우기) 배율·자리 `pg.geo`(→ `_renderDrawingImage(label,fix)`)와 그 쪽 모든 치수 자리를 고정 → 조각을 옮겨도 다른 치수가 안 움직임.
+    `_drwDimMove(pi,key,dx,dy)`(치수선은 법선 방향만, 글자는 그대로), `_drwReset` = 조각·치수 자리·geo 모두 지움. 창: 치수 끌기 = 옮기기, 누르기 = 고르기(`.drw-hl.sel` + `.drw-x` ✕, Delete)
+  - 타공 치수 싱크볼 기준(2026-11-25 사용자 요청 "무조건 가까운 쪽이 아니라 싱크볼과의 거리"): 치수 간단히에서 같은 조각에 싱크볼이 있으면(싱크볼 안이 아닌 타공) `_holeRowDims(sk,true)`만 — 체인 조각은 그 타공을 체인에서 빼고(`p._skHoles`) ⑤에서. 싱크볼 없으면 체인/가까운 상판 변
+  - 도면화 창 글자·지시선(2026-11-25 사용자 요청): ⑥-1이 그린 note·arrow 자리를 `_drwAnns`(→ pg.anns)에, `_drwHide['a'+id]`면 안 그림(_drwSkip). 크기 배수 `_drwAnnK[id]`(파일 `drawingAnnK`, 0.3~3) → `_noteFs`·`drawArrowMark`(printRender일 때 굵기·촉).
+    창: 누르기 = 고르기 + `.drw-abar`(－ ×0.8 · ＋ ×1.25 · ↺ · ✕ = `_drwAnnScale`/`_drwAnnHide`), Delete도. 치수 끌기 미리보기·`_drwDimMove`는 길이 치수면 법선 성분만(편집 화면과 같게)
+  - 도면화 창 편집 2차(2026-11-25 사용자 요청): `_drwPopupScript` 새로 — `pick` 순서 = 숫자 안쪽 → 치수선(`_drwHits.ln`, 6px) → 숫자 둘레 → 글자·지시선·번호(`pg.anns`, 번호는 `num` 키) → 조각.
+    치수선 끌기 = 법선 성분만 + 같은 방향 다른 치수선(8px)에 `lineSnap` → `_drwDimMove` / 숫자 끌기 = `_drwItemMove({t:'dimtext'})`(tx,ty만) / 글자·지시선 = `_drwX.annOv[id]`(⑥-1이 옮긴 복사본으로 그림) / 번호 = `_drwX.numOv[조각키]`(⑦, 멀면 점선).
+    고르기 `items`(누르기·Shift/Ctrl 더하기·빈 곳 끌기 범위 `.drw-band`) → `.drw-abar` － ＋ ↺ ✕ = `_drwSelOp(pi,items,f)`: 치수 `_drwDimOv[key].fk`(`_expDim`·`_expLeader` 글자 크기), 글자·지시선 `_drwAnnK`, 번호 `_drwX.numK`, f<0 = `_drwHide`(번호 'n'+키). 파일 `drawingX`.
+    조각·글자류 끌기 맞춤 `boxSnap`(2026-11-26 사용자 요청 "객체도 스냅"): 끄는 상자 왼·가운데·오른/위·가운데·아래 ↔ 다른 조각 상자(글자류는 + pg.anns·치수 숫자 상자) 8px, 가로·세로 점선 `gd`·`gd2`, 놓을 때도 같은 맞춤.
+    `_expDim`은 숫자가 치수선 위에 있으면 숫자 폭만큼 선을 비움. 치수선 도구의 길이·Φ 치수(`dimline`, labelType dist|phi)도 ⑥에서 `_expDim(…,fixed)`로 그림(2026-11-26, e1/e2 보조선은 따로) → 같은 편집이 됨. R·각도 치수선은 예전 drawDimLine. `_drwReset`이 이 쪽 글자·번호 자리·크기도 지움
+  - 조각 다른 쪽으로 보내기(2026-11-25 사용자 요청): 상세 쪽 pagesDef에 `bid`('b'+원판 번호 / 'rest'), `_drwPageOv[조각키]=bid`(파일 `drawingPageOv`)를 exportDrawingA4가 idx에 적용(빈 쪽은 빠짐).
+    창: 조각 오른쪽 클릭 = `.drw-menu`(bid 있는 다른 쪽) → `opener._drwSendPiece(pi,key,toPi)` = 두 쪽 pd.list 바꿈·그 조각 `_drwOv` 지움·받는 쪽 geo 지움 → 두 쪽 다시. 빈 쪽은 창에서 그 `.page`를 바로 숨김(2026-11-26 사용자 요청, 받는 쪽 목록에서도 뺌, 다음 도면화에선 빠짐).
+    조각 하나인 쪽도 `_compactPageShapes`가 `_drwMeta`를 남김(누르기용). 원판 배치(`_savedBoardLayout`)는 안 바뀜
+- 도면화 버튼 = `drawingMenu`(예전: 방식 고르기, localStorage `scd_drw_mode`, 예전 값 'one'은 'area'로):
   `exportDrawingA4('area')`(2026-10-28 사용자 확정) = 1쪽 전체 도면 **모양만**(`_expShapeOnly` → `_drawCleanExport`가 밑면연마·고스라·치수·사용자 치수선·졸리컷·각도·R/Φ·범례를 건너뜀, 외곽·싱크볼/쿡탑·타공·이름·번호·도면 글자만)
   + 구역별 상세 `_areaPages(items)`: 같은 제품이고 상자 사이 `_AREA_TOUCH`(300mm) 이하인 조각끼리 union-find → 제품 순·위→아래·왼→오른쪽, 같은 제품 다음 구역과 합쳐도 배율이 25% 넘게 안 줄면 한 쪽에(작은 판 쪽이 따로 안 생기게).
   다른 제품은 항상 다른 쪽. 이 방식은 번호 보기와 상관없이 조각 번호를 넣음(`showShapeNumbers` 잠시 켬).
   `exportDrawingA4('detail')` = 아래 예전 방식(1쪽 전체 도면에 치수 포함 + 원판별 상세). `_renderDrawingImage` 위 여백 padT = 왼쪽 위 글자 높이(업체 39 + 제품마다 32 + 쪽 설명 37) + 125 이상
 - 도면화(PDF): `exportDrawingA4` → `_drawCleanExport`(도면 쪽, `_exp*` 함수들) + `_renderCleanBoards`(원판 배치 쪽, 한 쪽에 최대 2장 `_BPP`, `bi0`로 "원판 N" 번호 유지)
   + 맨 끝 "사용 제품" 쪽 = 제품마다 한 쪽씩 원판 사진(`window._MALL_IMG[id]`, 불러오는 중이면 300ms마다 다시 넣음)·제품명·영문명·사이즈·장수 (공장 확인용)
+  - 상세 쪽 조각 손으로 옮기기(2026-11-24 사용자 요청): `_compactPageShapes`가 자동 자리에 `_drwOv['방식:조각키'(_drwPieceKey)]={dx,dy}`(mm, 파일 `drawingOv`, 새로 만들기·불러오기에서 바꿈)를 더하고 `_drwMeta`에 조각 상자를 남김 →
+    `_drwRenderPage`(쪽 하나, boxes = 그림 px) · `_drwWithNums`(조각 번호 고정) · `_renderDrawingImage`가 sc/ox/oy/W/H도 돌려줌. 내보낼 때 `_drw`={mode,pmap,items,pages[{pd,sc,boxes,W,H}]}.
+    인쇄 창에 `_drwPopupScript`(toString으로 넣음, window.opener 사용): 조각 2개 이상인 쪽 그림 위 올림 = `.drw-hl` 상자, 끌어 놓기 = `opener._drwMove(pi,key,dx,dy)`(그림 px) → 그 쪽만 다시 그려 src 바꿈, `.drw-reset` = `_drwReset(pi)`. 인쇄 때 숨김
+  - 도면화 창 치수 지우기(2026-11-24 사용자 요청): `_drwHide[키]`(파일 `drawingHide`) — `_expDim`·`_expLeader`가 `_drwDimKey`(가장 가까운 조각 `_drwMeta` 상자 기준 상대 mm + 잰 점 + 글자, 조각 없으면 'w' 도면 mm)로 숨김이면 안 그리고 `_drwSkip`에,
+    그리면 `_drwHits`(글자 상자 px)에 남김(_drwRenderPage 동안만). 창: 글자 올림 = 빨간 `.drw-hl.del`, 누르면 `opener._drwHideDim(pi,key)`, `.drw-bar` "↺ 지운 치수 N개" = `_drwShowDims(pi)`. 모든 쪽에서 됨(조각 옮기기는 조각 2개 이상 쪽만). 편집 화면 hideDims와는 따로
+  - 치수 간단히 `_drwSimple`(2026-11-24 사용자 확정 "사람이 보는 도면", 도면화 메뉴 체크·localStorage `scd_drw_simple`, 기본 켬): `_drawCleanExport`에서
+    타공 줄 = 300mm 안끼리만, `_holeRowDims`는 상판 바깥 변 + 싱크볼 변을 합쳐 한 번(가로 1·세로 1), `_nestNbPairs` 이웃 치수 없음,
+    객체 자기 W/H·캡슐 중심 거리·객체 R 지시선 없음 → ③-2가 이름 아래 `_objSize` 글자. 끄면 예전 그대로(자세히). 조각 치수·타공 Φ 지시선은 그대로
+    체인 치수(2026-11-24 사용자 예시 "330/540/330 위에 1,200"): 축에 맞춘 사각 조각(`p._chain`)은 ④에서 dimItems에 `chain:true` 항목을 더함 —
+    객체 가장자리 = 그 조각 전체 치수와 같은 변(`objChains`: 같은 시작·끝끼리 한 줄, 나란히 안 겹치면 한 줄로, 변에 가까운 묶음이 안쪽), 타공 중심 = 반대 변(막혔으면 같은 변)·가운데 기준 가까운 끝변부터.
+    `_expDimRows`는 같은 변이면 chain 먼저 놓아 안쪽 줄, 전체 치수는 바깥 줄(chain끼리는 공통 치수 묶기 안 함). ⑤는 `p._chain`이면 객체·타공 위치 치수 건너뜀. `_renderDrawingImage` 여백도 간단히면 더 큼
   - 1쪽은 항상 **전체 도면**(모든 도형 원래 자리). 원판 2장 이상이면 2쪽부터 **원판마다 상세 한 쪽**("상세 · 원판 N"): `_drawingBoards`(저장 배치/자동 배치) → `_shapePieceMap`(도형 → 속한 조각: 조각 안·변 위 → 가장 작은 조각,
     밖이면 가장 가까운 조각, 그룹은 main 자리) → 쪽마다 `shapes`를 그 장 조각 것만으로 잠시 바꿔 `_renderDrawingImage`.
     이때 `_compactPageShapes`가 조각(+딸린 도형)을 옮긴 복사본으로 바꿈 — **원래 배치 유지**(2026-10-28 사용자 확정 "설치 위치를 알 수 있게 배치해 놓은 것"):
@@ -308,7 +377,7 @@
   - 끌어 옮기는 치수 글자 공통: `dimLabels` 항목에 `start()/drag(ex,ey,dx,dy,st)` (선택·선 절단 도구 mousedown → `dimDragInfo`, document mousemove가 호출).
     지시선 글자 `s.lblOff[key]=[dx,dy]px`(`_lblOff/_lblDrag`, key: rc·r_코너·phi), 선 사이 각도 호 반지름 `line.angR{a|b}`(px),
     치수선 도구: 길이=offsetMm, 각도=x2,y2(반지름), R/Φ=끝점 회전. 모두 편집 화면 전용(도면화는 자동 자리)
-  - 편집 화면 선 길이 치수(`drawDimsLine`)는 끌어서 옮김: `s.dimOffPx`(px, 바깥쪽 +, 자동 자리 8px 안이면 지움 → 자동). 도면화는 자동 자리 그대로
+  - 편집 화면 선 길이 치수(`drawDimsLine`): ✕ 삭제 = `hideDims.dist`면 안 그림(2026-11-24 수정, 도면화는 그대로). 끌어서 옮김: `s.dimOffPx`(px, 바깥쪽 +, 자동 자리 8px 안이면 지움 → 자동). 도면화는 자동 자리 그대로
   - 도면화 조각 치수(사각 폭·높이, 선 조각의 가로·세로 선)는 `_expDimRows`(2026-10-27 사용자 확정 "공통 치수 빼고 치수 줄 쭉 맞추기"):
     같은 방향·같은 값·범위 50% 이상 겹침·조각 사이 800mm 이하인 것끼리 묶음(union-find, 이어진 조각 줄 전체) → 하나만.
     쪽(b→r→t→l)마다 바깥 변부터, 기존 줄 중 가장 가까운 줄에 붙임(보조선·치수선이 조각 안을 안 지나고 1500mm 이내, 같은 줄 범위 안 겹침), 없으면 자기 변 옆 새 줄(가까운 줄과 58px 간격).
@@ -322,6 +391,7 @@
   윗면 텍스처 = 조각 모양으로 오린 원판 사진(`_drawingBoards` 배치 자리 → `_3dWorldToBoard`(= `_boardPiece`의 M) → 아핀 `_afMul/_afInv`로 `_drawSlab` 원판 캔버스를 옮겨 그림, 사진 없으면 돌 색).
   `_3dSetupGL`: 윗/밑면 = 조각 상자 사각형 + 텍스처(투명 버림, 삼각분할 없음), 옆면 = 루프 따라 세운 사각형(법선은 재료 바깥), 윗면 외곽선 = 이음선, 바닥판.
   하부장(기본 켬, 머리줄 "하부장" 체크 `_3d.furn` — 꺼도 상판은 900·세라믹 판은 그대로, 가구만 안 그림): 상판 윗면 900(`_3D_H`), 몸통 = 외곽을 20 들인 다각형(`_3dInset`) 벽, 걸레받이 100(+50 들임),
+  단 다른 상판(하부장 있는)과 변 거의 전체(L−50 이상)가 맞붙은 이음 변은 들이지 않음(`_3dJointEdges` → `_3dInset(…,zero)`, pos3d 적용 자리 `_3dTopWorld`, 2026-11-26 사용자 요청 "이음선 아래 하부장 틈") — ㄱ자처럼 일부만 붙은 앞면 변은 그대로 들임,
   민자 도어 = 앞면 변(`_3dFrontEdges`: 밑면연마·고스라 붙은 변, 없으면 도면 아래쪽을 보는 가장 긴 변)에 + 틈 선, 폭 300 미만 조각은 장 없음.
   (2026-11-07 사용자 요청) 표시 붙은 변이라도 800 미만이고 이웃(50 미만 코너 변 건너뜀)에 더 긴 앞면 변이 있으면 측면이라 도어 없음.
   손으로: 상판 도형 `front3d={n:외곽 변 수,e:[변 번호]}`(`_3dFront`, n이 다르면 자동) — 3D에서 상판 고르면(`_3d.sel`, 하부장 켬·오브제 아님) `_3dLabels`가 300 이상 변마다 "🚪 도어"/"+ 도어" 표(`data-fe`) → mousedown `_3dToggleFront`(saveHistory → 되돌리기), tops 항목 `front`.
@@ -356,6 +426,8 @@
   노란 테두리 미리보기(`_3d.prev`, `_3dMidBox`) → 놓으면 `mid3d` 저장 후 `_3dRebuild`
   미드웨이 자동 자리(mid3d 없을 때): `_3dMidContact` = 도면에서 상판 변(`ed.o` = 옮기기 전 자리) 바깥쪽에 붙은 미드웨이 변 중 가장 길게 겹친 것 → 그 변·위치(s0),
   붙은 축 = 벽 따라, 다른 쪽 = 높이, 높이 > `_3D_TALL`(1000)이면 바닥부터(`floor`). 안 붙었으면 예전처럼 뒷변(`backs`)에 차례로.
+  (2026-11-26 사용자 요청 "ㄱ자 판이 뒤집혀 나옴") 자리 s0 = 조각 전체가 변 따라 시작하는 곳(닿은 변 시작 아님), 모양 = 붙은 변을 축으로 세운 그대로(`foldO` → `uv`가 붙은 변 = 아랫변·변 따라 도면 그대로, 거울 막기 mir 안 씀) — 자동 자리(`e0`)이거나 손으로 그 변에 다시 놓았을 때(`ctF`: 같은 변·같은 along), 안 돌렸을 때만.
+  끌어 놓기 `_3dDragTarget`: 도면에서 붙어 있던 변이면 키 > `_3D_TALL`은 바닥부터(floor), 도면 자리 150 안이면 그 자리로(Alt 제외).
   `mid3d.floor`/`pc.mid.floor` = 바닥부터 세움: `_3dFloorEdge`(법선 뒤집어 상판 바깥쪽, y=0). 끌기 `_3dDragTarget`은 윗면·바닥 두 평면 중 가까운 변(상판 위를 가리키면 윗면) → `floor`.
   `swap` = 기본(긴 변이 벽 따라)과 다른지
   위아래: `mid3d.y0`(바닥에서 아랫변 mm, 없으면 바닥 0/상판 윗면) — Shift+미드웨이 끌기(`drag.vert`, `_3dVertH` = 누를 때 시선 수평 방향을 법선으로 한 세로 평면과 광선의 높이, 0·topY에 맞춤).
@@ -380,8 +452,12 @@
   (2026-11-21 2차 사용자 요청) 하부판 대기 자리: 손으로 안 붙였고(mid3d.edge 없음) 도면에서 상판에도 안 붙은 하부판(`stg`) = 자동 변 고르기 대신 상판들 앞쪽 바닥 한 줄(`stage` = lo, zh+700, 폭 넘으면 450 앞 줄)
     긴 변 가로·n=(0,−1)(무늬 면이 +z), 대기에서도 mid3d{edge:null,rot}로 돌리기. 목록 종류 단추: 하부판 = mid3d·pos3d 지움(→ 대기), 상판·오브제 = 다른 상판들 오른쪽 600 옆·위 끝 맞춤 pos3d
     맞춤 약하게: `_3dMagnet`·`_3dSnap`·`_3dAttachPlan` tol = max(5, cam.d/260), Alt = 맞춤 없음(`_3dDragTarget(m,ray,free)`, 상판 끌기, 붙이기 hit.free). 판 끌어 옮기면 정해 둔 y0 유지(밑변 'b' 제외)
+    거울상 막기(2026-11-21): 판 `mir` = 무늬 면(fc 0 = F면은 −n 방향, 1·2 = W면은 +n 방향으로 봄) 앞에서 변 방향 u가 화면 왼쪽이면 true → `uv()`가 a를 먼저 뒤집고 졸리컷 시작·끝 변도 맞바꿈 (도면 그대로 보이게)
     사각형 아닌 판(선 조각): 외곽(pc.loops.outer)을 uv 역변환으로 판 면 (s,y)에 → 넓은 두 면 = 무늬(투명 = 따낸 자리) 양쪽, 둘레마다 옆면(법선 = 다각형 바깥)·분절선, 졸리컷 경사는 사각형 판만
   하부장 높이(2026-11-21): 머리줄 "높이" 칸 `#v3d-h` = `_3dOpts.h`(view3dOpts에 저장, 200~1500) → `_3D_H`(상판 윗면, 기본 900)를 바꿈(`_3dOptsLoad`에서도)
+    상판마다(2026-11-21 사용자 요청 "상판 모듈별로"): 상판 도형(`_3dKey`) `h3d`(200~1500, 오브제 제외) → `_3dSetupGL` 상판 고리의 `HH`(없으면 `_3D_H`), tops 항목 `hh`(Shift 위아래 맞춤 `drag.vertTop.hh`).
+    숫자 칸 `#v3d-pb-hh`(상판, dy=0일 때 — dy가 있거나 오브제면 예전 "윗면 높이" = dy), 머리줄 값과 같게 치면 h3d 지움, "↺ 기본 높이"
+    (2026-11-26 사용자 요청 "지금은 전체 높이가 바뀐다") 왼쪽 조각 구분 목록의 상판 줄마다 `input[data-hh]`(정했으면 금색) + 머리줄 이름 "기본 높이"
   상판 자리 손으로: 도형(`_3dKey`) `pos3d={dx,dz,rot,dy}`(rot = 조각 상자 가운데 기준 90°×n, dy = 900에서 위아래 mm — Shift+상판 끌기 `drag.vertTop`,
   0·바닥에 맞춤·바닥 밑 안 감, dy≠0이면 그 조각 하부장 안 그림 = 주방 상판이 아닌 선반·테이블 등), `_3dSetupGL`이 외곽·구멍·윗면 사각형·하부장에 적용, `R.tops[]={key,loops,y,pos}`.
   마우스(`show3D`): 왼쪽 = 조각 위면 선택(`_3d.sel`) + 끌기(`_3dPick` → 상판은 `_3dPlane` 평면 교점 차이 + `_3dSnap`(다른 상판 꼭짓점 x/z tol 안 맞춤) → `pos3d`, rAF로 `_3dRegeom`
@@ -428,6 +504,13 @@
   - door-tex 이미지는 외부 카탈로그 자료 — 공개 저장소에 올려도 되는지 사용자 확인 후 올림
 - 가공비: `calcCost` / 저장·불러오기: `_makeProjectData`, `loadProject`(.ceramic=JSON, 단가 포함) / DXF: `importDxf`
 - 단가: 브라우저 localStorage(`scd_prices_<등급>`), 다른 PC로는 `exportTierPrices`/`importTierPrices`
+  - 단가 설정 이름·추가(2026-11-24 사용자 요청): 이름 `tierName(id)`(localStorage `scd_tier_names`, 기본 `_TIER_DEFNM`), 버튼 더블클릭·"✏ 이름" = `renameTier`,
+    "＋ 설정 추가" `addTier` = 지금 설정 값을 복사한 `{id:'tN',pf:'tN-'}`(`scd_tier_extra`, `_tierMakePanel`이 커스텀 판을 복제·`TIER_PREFIX`에 더함, 시작 때 `_tierInit`), "－ 빼기" `delTier`(기본 다섯 개는 못 뺌).
+    단가 파일에 `names`·`extra`도. 설정 목록은 `_tierIds()`(하드코딩한 다섯 개 목록 쓰지 않기)
+- 객체 1식 금액(2026-11-24 사용자 요청): calcCost가 객체(groupRole main rect·원 타공·타원 타공) 둘레 가공 표시를 안 셈 — 같은 groupId(`_objG`) + 손으로 객체 변·라운드 코너·원 둘레 위에 그린 것(`_onObjEdge`, 가운데 점 ±2~3mm). 객체 코너 R도 R 구간 금액 없음(groupId 있는 rect는 원래 제외)
+- 오른쪽 가공비 패널 순서 = 왼쪽 도구 묶음(2026-11-24 사용자 요청 "기준은 좌측"): ① 커팅 가공(rect·holef·holeo·circlecut·line) ② 객체 삽입(sink·cook·dish·food·doma1~3) ③ 추가 가공 ④ 기타 비용 ⑤ 합계(`s-cut`·`s-obj`·`s-add`·`s-other`) ⑥ 단가 설정.
+  단가 칸은 `_EXTRA_PRICE_ROWS` IIFE 끝에서 판마다 "객체 삽입" 제목을 넣고 sink·cook·food·doma 줄을 옮김("선 커팅" 글자 = "직선 커팅"). 새 가공 줄도 이 순서에 맞춰 넣기
+- 용어: 화면 글자는 "절단" 대신 "커팅"(2026-11-24 사용자 요청 — index.html·patch-notes.js 모두 바꿈, 새 글자도 커팅)
 
 ## 도면 표기 규칙 (사용자 확정)
 - (도면화·원판 배치) 변은 모두 조각 색 실선, **밑면연마 = 변에서 재료 쪽 50mm 띠에 주황 45° 빗금**(`_expHatchBand`, `_GRIND_MM`),
