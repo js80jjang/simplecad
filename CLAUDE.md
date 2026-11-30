@@ -72,6 +72,9 @@
   `doma` 도마(`DOMA` 3 크기, 보조 단추 `domaSz`, 안쪽 빗금 + 둘레 고스라 늘, 내보내기 rect applianceType doma + `domaKey` doma1~3 + gosramark 4개) /
   음식물투입구 보조 단추 원형·사각(`foodSq` → 객체 `foodr` 202×264, 내보내기 사각 타공 rect + `food:true`) — 넣으면 보조 고르기는 처음대로.
   편집 `join` 결합(`joinTap`→`joinPieces`: 두 조각 시계 방향 맞춤(`revF`), 서로 꼭짓점에서 변 나눔, 맞붙은(반대 방향 같은) 변 지우고 한 바퀴로 이음, 일직선 변 합침(`catF`), R은 꼭짓점 자리로)
+- 실측 그림 → 사진(2026-11-30 사용자 확정 "자유 모드 그림을 심플 캐드에서 보이게 = 실측 그림을 사진으로"): 보내기 때 `pngBlob`이 JPEG(0.85) data URL도 돌려주고 →
+  `measure.photos` 맨 앞에 `{d,c:'실측 그림',auto:true}`(본앱 `showMeasure` 사진 칸에 보임, 본앱 수정 없음). 받은 파일 열기는 auto 사진을 빼고 읽음(다시 보내면 새로 만듦).
+  나중에 본앱에 손그림 도형이 생기면 펜 획을 그 도형으로도 보낼 수 있음
 - 2026-11-17 (4) 파일 줄 `#filebar`(사용자 요청): 새로 만들기 `newFile` / 열기 `openFiles`(`#files` 창: 마지막 작업 이어서 = 'doc2', 받은 .ceramic, 저장 목록) / 저장 `saveFile` / 다른 이름 저장 `saveFileAs` / 보내기.
   저장 = IndexedDB kv 'files'(목록 [{id,name,saved,n}]) + 'f:'+id(내용), 지금 파일 `cur`('cur2'). 저장 안 한 변경 `dirty()`(= `sig()` ≠ `savedSig`) → 저장 단추 주황 점, `guard()` 확인, beforeunload.
   **새로고침 = 빈 첫 화면**(자동 복원 안 함, 'doc2'는 빈 화면이면 안 덮어씀 → 열기에서 이어서)
