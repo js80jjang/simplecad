@@ -68,6 +68,10 @@
   ⚠ 화면 테마 `TH`에 줄 끝 주석을 넣을 때 다음 키를 주석 안에 넣지 않기(2026-11-21 고스라·졸리컷 색이 빠졌던 실수)
   `cornerFlags` = R·모따기 꼭짓점 양쪽 변이 같은 가공으로 꼭짓점까지 이어지면 그 호에도 표시(밑면연마는 재료 쪽 50 띠, `arcPts`). 내보내기는 곧은 변 부분만(본앱에 호 위 표시 형식은 아직 안 보냄)
   모양 펜(2026-11-21 사용자 요청 "끌어서 사각형이나 선"): 보조 단추 `penShape` free/line/rect/circ → 획에 `sh`, 끄는 동안 `penShapePts`(직선 가로·세로·45° 6° 안 붙음, 원 = 끈 상자 안 타원 48점)로 다시 만듦, 길이·크기 `penInfo`를 안내 줄에. `penSvg`는 sh면 곧은 선(닫힌 모양 Z)
+- 2026-11-30 사용자 요청 "본앱에 추가된 것 반영": 객체 `basin` 세면볼(490×310 R14, `SK(o)` = 싱크볼과 같게 둘레 고스라·수전·돌리기, 내보내기 sink rect + `basin:true`) /
+  `doma` 도마(`DOMA` 3 크기, 보조 단추 `domaSz`, 안쪽 빗금 + 둘레 고스라 늘, 내보내기 rect applianceType doma + `domaKey` doma1~3 + gosramark 4개) /
+  음식물투입구 보조 단추 원형·사각(`foodSq` → 객체 `foodr` 202×264, 내보내기 사각 타공 rect + `food:true`) — 넣으면 보조 고르기는 처음대로.
+  편집 `join` 결합(`joinTap`→`joinPieces`: 두 조각 시계 방향 맞춤(`revF`), 서로 꼭짓점에서 변 나눔, 맞붙은(반대 방향 같은) 변 지우고 한 바퀴로 이음, 일직선 변 합침(`catF`), R은 꼭짓점 자리로)
 - 2026-11-17 (4) 파일 줄 `#filebar`(사용자 요청): 새로 만들기 `newFile` / 열기 `openFiles`(`#files` 창: 마지막 작업 이어서 = 'doc2', 받은 .ceramic, 저장 목록) / 저장 `saveFile` / 다른 이름 저장 `saveFileAs` / 보내기.
   저장 = IndexedDB kv 'files'(목록 [{id,name,saved,n}]) + 'f:'+id(내용), 지금 파일 `cur`('cur2'). 저장 안 한 변경 `dirty()`(= `sig()` ≠ `savedSig`) → 저장 단추 주황 점, `guard()` 확인, beforeunload.
   **새로고침 = 빈 첫 화면**(자동 복원 안 함, 'doc2'는 빈 화면이면 안 덮어씀 → 열기에서 이어서)

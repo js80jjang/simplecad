@@ -165,10 +165,13 @@ header .site b{color:var(--gold)}
 <script src="../mall-catalog.js"></script>
 <script>
 'use strict';
-var VER='2026.11.21 (5)';
+var VER='2026.11.30';
 document.getElementById('ver').textContent=VER;
 var OBJ={sink:{nm:'싱크볼',i:'🚰',w:828,h:432,r:24},cook:{nm:'쿡탑',i:'🔥',w:560,h:480,r:0},dish:{nm:'식기세척기',i:'🍽',w:470,h:460,r:0},food:{nm:'음식물투입구',i:'♻️',d:160},
-  faucet:{nm:'수전',i:'💧',d:35},outlet:{nm:'콘센트',i:'🔌',d:70},hole:{nm:'사각타공',i:'▭',w:200,h:50,r:0},cap:{nm:'캡슐타공',i:'⬭',w:131,h:60,r:30}};
+  faucet:{nm:'수전',i:'💧',d:35},outlet:{nm:'콘센트',i:'🔌',d:70},hole:{nm:'사각타공',i:'▭',w:200,h:50,r:0},cap:{nm:'캡슐타공',i:'⬭',w:131,h:60,r:30},
+  basin:{nm:'세면볼',i:'🫧',w:490,h:310,r:14},doma:{nm:'도마',i:'🔪',w:200,h:300,r:10},foodr:{nm:'음식물투입구',i:'♻️',w:202,h:264,r:0}};
+// 본앱에 맞춤(2026-11-30): 세면볼 = 싱크볼 묶음(basin:true) / 도마 = 200×300·300×400·400×600 R10, 둘레 고스라 + 안쪽 밑면연마(domaKey) / 사각 음식물투입구 202×264(사각 타공 + food)
+var DOMA=[[200,300],[300,400],[400,600]],domaSz=0,foodSq=false;
 function isCap(o){return o.t==='cap';}
 function capDL(o){var D0=Math.min(o.w,o.h);return[D0,Math.abs(o.w-o.h)];} // 캡슐 = [Φ, 두 반원 중심 거리]
 function rotOf(o){return ((+o.rot||0)%360+360)%360;}
@@ -182,17 +185,18 @@ function setPosRef(v){posRef=v;try{localStorage.setItem('sm_posref',v);}catch(e)
 function half(o){var T=OBJ[o.t];if(o.circ)return o.ell?rotHalf(o.d,o.h,rotOf(o)):[o.d/2,o.d/2];return(T&&T.d)?[o.d/2,o.d/2]:rotHalf(o.w,o.h,rotOf(o));}
 function objR(o){return o.r!=null?o.r:((OBJ[o.t]||{}).r||0);}
 // 수전 → 붙은 싱크볼 (o.on = 싱크볼 id)
-function sinkOf(o){if(o.t!=='faucet'||!o.on)return null;for(var i=0;i<D.objs.length;i++)if(D.objs[i].id===o.on&&D.objs[i].t==='sink')return D.objs[i];return null;}
+function SK(o){return !!o&&(o.t==='sink'||o.t==='basin');} // 싱크볼·세면볼 (둘레 고스라·수전 붙기 같음)
+function sinkOf(o){if(o.t!=='faucet'||!o.on)return null;for(var i=0;i<D.objs.length;i++)if(D.objs[i].id===o.on&&SK(D.objs[i]))return D.objs[i];return null;}
 function sinkBack(s){return s.y-half(s)[1];} // 싱크볼 뒷변(위쪽) y
-function nearSink(o){var best=null,bd=1000;D.objs.forEach(function(s){if(s.t!=='sink')return;var d=Math.hypot(s.x-o.x,s.y-o.y)-Math.max(s.w,s.h)/2;if(d<bd){bd=d;best=s;}});return best;}
+function nearSink(o){var best=null,bd=1000;D.objs.forEach(function(s){if(!SK(s))return;var d=Math.hypot(s.x-o.x,s.y-o.y)-Math.max(s.w,s.h)/2;if(d<bd){bd=d;best=s;}});return best;}
 function attach(o){if(o.t!=='faucet')return;var s=nearSink(o);if(s)o.on=s.id;else delete o.on;}
 var FLAG={g:'밑면연마',s:'고스라',j:'졸리컷'};
 // 왼쪽 도구 탭 (본앱 묶음처럼)
 var GROUPS=[
   {nm:'커팅 가공',i:'✂️',t:[['rect','▭','사각 커팅'],['hole','⊙','타공'],['circ','⚪','원형 커팅'],['ell','⬭','타원형 커팅'],['draw','╱','직선 커팅']]},
-  {nm:'객체 삽입',i:'🚰',t:[['place:sink','🚰','싱크볼'],['place:cook','🔥','쿡탑'],['place:dish','🍽','식기세척기'],['place:food','♻️','음식물투입구']]},
+  {nm:'객체 삽입',i:'🚰',t:[['place:sink','🚰','싱크볼'],['place:basin','🫧','세면볼'],['place:cook','🔥','쿡탑'],['place:dish','🍽','식기세척기'],['place:food','♻️','음식물투입구'],['place:doma','🔪','도마']]},
   {nm:'추가 가공',i:'🛠',t:[['round','╭','모서리 라운드'],['flag:g','▨','밑면연마'],['flag:j','★','졸리컷'],['flag:s','▲','고스라']]},
-  {nm:'편집',i:'📐',t:[['trim','✂','트림 (변 지우기)'],['split','⫶','분할'],['a:dim','↔','치수선'],['a:link','〰','연결 표시'],['a:vein','➰','결 방향'],['a:text','가','글자 삽입'],['a:arrow','↗','지시선'],['a:circle','⭕','특이사항 표시']]},
+  {nm:'편집',i:'📐',t:[['trim','✂','트림 (변 지우기)'],['split','⫶','분할'],['join','⊞','결합'],['a:dim','↔','치수선'],['a:link','〰','연결 표시'],['a:vein','➰','결 방향'],['a:text','가','글자 삽입'],['a:arrow','↗','지시선'],['a:circle','⭕','특이사항 표시']]},
   {nm:'자유 모드',i:'🖊',t:[['pen:ink','✒️','기본 펜 (검정)'],['pen:red','🖍','빨간 펜'],['pen:blue','🖊','파란 펜'],['pen:hl','🖌','형광펜'],
     ['pen:g','▨','밑면연마 (변 따라)'],['pen:s','▲','고스라 (변 따라)'],['pen:j','★','졸리컷 (변 따라)'],['pen:erase','🧽','지우개']]}];
 // 가공 펜(pen:g|s|j): 조각 외곽을 따라 끌면 손가락이 외곽(곧은 변·R 모서리)에 붙고, 지나간 구간이 그 변들의 진짜 가공 표시(g/s/j 범위)가 됨
@@ -313,12 +317,13 @@ function paint(V,th,f){
   D.objs.forEach(function(o){var T=OBJ[o.t],on=sel&&sel.o===o,c=V(o.x,o.y),col=on?th.selc:(T.d?th.hole:th.obj);
     if(T.d){var r=Math.max(f*0.3,o.d/2*u);h+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="'+f*0.14+'" stroke-dasharray="'+f*0.3+' '+f*0.2+'"/>';
       h+=txt(c[0]+r+f*0.3,c[1],T.nm+' Φ'+Math.round(o.d),f*0.8,col,th,'dominant-baseline="middle"');} // 원 오른쪽 (싱크볼 글자와 안 겹치게)
-    else{var a=V(o.x-o.w/2,o.y-o.h/2),b=V(o.x+o.w/2,o.y+o.h/2),rt=rotOf(o),dsh=o.t==='hole'||isCap(o);
+    else{var a=V(o.x-o.w/2,o.y-o.h/2),b=V(o.x+o.w/2,o.y+o.h/2),rt=rotOf(o),dsh=o.t==='hole'||o.t==='foodr'||isCap(o);
       h+='<rect x="'+a[0]+'" y="'+a[1]+'" width="'+(b[0]-a[0])+'" height="'+(b[1]-a[1])+'" rx="'+objR(o)*u+'"'+(rt?' transform="rotate('+rt+' '+c[0]+' '+c[1]+')"':'')+' fill="none" stroke="'+col+'" stroke-width="'+f*0.14+'"'+(dsh?' stroke-dasharray="'+f*0.3+' '+f*0.2+'"':'')+'/>';
-      if(o.t==='sink'&&!o.ng){var hw=o.w/2+f*0.18/u,hh=o.h/2+f*0.18/u,g1=V(o.x-hw,o.y-hh),g2=V(o.x+hw,o.y+hh); // 둘레 고스라 = 바깥 가는 빨간 테두리
+      if(o.t==='doma')h+='<rect x="'+a[0]+'" y="'+a[1]+'" width="'+(b[0]-a[0])+'" height="'+(b[1]-a[1])+'" rx="'+objR(o)*u+'"'+(rt?' transform="rotate('+rt+' '+c[0]+' '+c[1]+')"':'')+' fill="url(#hg)" opacity=".9"/>'; // 도마 = 안쪽 전체 밑면연마 빗금
+      if((SK(o)||o.t==='doma')&&!o.ng){var hw=o.w/2+f*0.18/u,hh=o.h/2+f*0.18/u,g1=V(o.x-hw,o.y-hh),g2=V(o.x+hw,o.y+hh); // 둘레 고스라 = 바깥 가는 빨간 테두리
         h+='<rect x="'+g1[0]+'" y="'+g1[1]+'" width="'+(g2[0]-g1[0])+'" height="'+(g2[1]-g1[1])+'" rx="'+(objR(o)*u+f*0.18)+'"'+(rt?' transform="rotate('+rt+' '+c[0]+' '+c[1]+')"':'')+' fill="none" stroke="'+th.gos+'" stroke-width="'+f*0.07+'" opacity=".8"/>';}
       var sz=isCap(o)?'Φ'+Math.round(capDL(o)[0])+' · '+Math.round(capDL(o)[1]):Math.round(o.w)+'×'+Math.round(o.h)+(objR(o)>0?' R'+Math.round(objR(o)):'');
-      if(rt)sz+=' ↻'+Math.round(rt)+'°';if(o.t==='sink'&&o.ng)sz+=' · 고스라 없음';
+      if(rt)sz+=' ↻'+Math.round(rt)+'°';if(SK(o)&&o.ng)sz+=' · 고스라 없음';
       h+='<text x="'+c[0]+'" y="'+(c[1]-f*0.45)+'" font-size="'+f*0.8+'" fill="'+col+'" text-anchor="middle" dominant-baseline="middle">'+T.nm+'</text><text x="'+c[0]+'" y="'+(c[1]+f*0.55)+'" font-size="'+f*0.7+'" fill="'+col+'" text-anchor="middle" dominant-baseline="middle">'+sz+'</text>';}
     if(on||th.allDims)h+=objDims(o,V,th,f,on?th.selc:th.odim);
   });
@@ -474,6 +479,7 @@ function hintText(){
   if(mode==='circ')return '원형 가운데를 누르세요 (조각 안이면 원형 커팅)';
   if(mode==='ell')return '타원 가운데를 누르세요 (조각 안이면 타원형 커팅)';
   if(mode==='trim')return '지울 변을 누르세요 (닫힌 조각은 그 변이 열림)';
+  if(mode==='join')return joinA?'합칠 옆 조각을 누르세요 (맞닿은 변이 없어짐)':'합칠 첫 조각을 누르세요';
   if(mode==='pen:erase')return '지울 펜 그림 위를 문지르세요 · 두 손가락 = 이동·확대';
   if(penLive&&penLive.sh)return penInfo(penLive);
   if(/^pen:[gsj]$/.test(mode))return FLAG[mode.slice(4)]+' — 변 따라 끌기 (R 모서리도) · 누르기 = 변 전체';
@@ -509,7 +515,9 @@ $('fly').addEventListener('click',function(e){var b=e.target.closest('[data-m]')
 // 도구 보조 단추 (그림 위에 뜸): 타공 종류 / 싱크볼 둘레 고스라 / 졸리컷 면 / 라운드·모따기
 function chipsFor(m){
   if(m==='hole')return HOLES.map(function(k){return{label:HOLE_NM[k],on:holeSub===k,fn:function(){holeSub=k;}};});
-  if(m==='place:sink')return[{label:'둘레 고스라 넣기',on:sinkGos,fn:function(){sinkGos=true;}},{label:'고스라 빼기 (인셋형)',on:!sinkGos,fn:function(){sinkGos=false;}}];
+  if(m==='place:doma')return DOMA.map(function(z,i){return{label:z[0]+'×'+z[1],on:domaSz===i,fn:function(){domaSz=i;}};});
+  if(m==='place:food')return[{label:'⚪ 원형 Φ160',on:!foodSq,fn:function(){foodSq=false;}},{label:'▭ 사각 202×264',on:foodSq,fn:function(){foodSq=true;}}];
+  if(m==='place:sink'||m==='place:basin')return[{label:'둘레 고스라 넣기',on:sinkGos,fn:function(){sinkGos=true;}},{label:'고스라 빼기 (인셋형)',on:!sinkGos,fn:function(){sinkGos=false;}}];
   if(m==='flag:j')return[{label:'★ 뒷면',on:!jollyFront,fn:function(){jollyFront=false;}},{label:'☆ 앞면',on:jollyFront,fn:function(){jollyFront=true;}}];
   if(m==='pen:j')return[{label:'★ 뒷면',on:!jollyFront,fn:function(){jollyFront=false;}},{label:'☆ 앞면',on:jollyFront,fn:function(){jollyFront=true;}}];
   if(m==='pen:g'||m==='pen:s')return null;
@@ -518,7 +526,7 @@ function chipsFor(m){
   if(m==='round')return[{label:'╭ 라운드 R',on:!roundC,fn:function(){roundC=false;}},{label:'◣ 모따기 C',on:roundC,fn:function(){roundC=true;}}];
   return null;}
 $('chips').addEventListener('click',function(e){var b=e.target.closest('[data-ci]');if(!b)return;var CH=chipsFor(mode);if(CH&&CH[+b.dataset.ci]){CH[+b.dataset.ci].fn();render();}});
-function pick(m){splitCancel();keysCommit();endDraw();keysClose();sel=null;pend=null;setMode(m);}
+function pick(m){splitCancel();joinA=null;keysCommit();endDraw();keysClose();sel=null;pend=null;setMode(m);}
 function splitCancel(){if(!splitPrev)return;splitPrev=null;K=null;keysRender();sel=null;}
 function setMode(m){mode=m;renderRail();render();}
 $('b-close').onclick=function(){closeDraw();};
@@ -601,27 +609,30 @@ function rotBtns(o,ap,again){return[{label:'↻ 90°',fn:function(){ap(vals(K));
   {label:'∠ 각도'+(rotOf(o)?' '+Math.round(rotOf(o))+'°':''),fn:function(){ap(vals(K));K=null;angKeys(o,again);}}];}
 // 객체·타원을 제자리에서 돌림 (싱크볼이면 붙은 수전도 같이 돎)
 function rotateItem(o,dg){o.rot=((rotOf(o)+dg)%360+360)%360;if(!o.rot)delete o.rot;
-  if(o.t==='sink')D.objs.forEach(function(q){if(q.t==='faucet'&&q.on===o.id){var r=rotPt(q.x,q.y,o.x,o.y,dg);q.x=Math.round(r[0]);q.y=Math.round(r[1]);}});}
+  if(SK(o))D.objs.forEach(function(q){if(q.t==='faucet'&&q.on===o.id){var r=rotPt(q.x,q.y,o.x,o.y,dg);q.x=Math.round(r[0]);q.y=Math.round(r[1]);}});}
 function angKeys(o,back){var r0=rotOf(o);snap();keysOpen({title:'회전 각도 (°, 시계 방향)',fields:[{k:'a',label:'회전',v:Math.round(r0)}],okNow:true,
   live:function(v){rotateItem(o,v.a-rotOf(o));render();},ok:function(v){rotateItem(o,v.a-rotOf(o));if(rotOf(o)===r0)hist.pop();setTimeout(back,0);}});}
 
 // 객체: 누른 자리에 놓고 숫자판으로 가로·세로·R + 위치(조각 왼쪽 변·앞 변에서 모서리 또는 센터까지). 끌어서 옮겨도 됨
 //   수전은 가까운 싱크볼에 붙음(o.on) → 싱크볼 센터·뒷변 기준, 끌면 싱크볼 센터에 붙음, 싱크볼을 옮기면 같이
 function placeTap(t,sx,sy){var w=S2W(sx,sy),T=OBJ[t];snap();var o={id:nid(),t:t,x:Math.round(w[0]),y:Math.round(w[1])};if(T.d)o.d=T.d;else{o.w=T.w;o.h=T.h;o.r=T.r||0;}
-  if(t==='sink'&&!sinkGos)o.ng=true; // 인셋형 = 둘레 고스라 없음
+  if(SK(o)&&!sinkGos)o.ng=true; // 인셋형 = 둘레 고스라 없음
+  if(t==='doma'){var dz=DOMA[domaSz]||DOMA[0];o.w=dz[0];o.h=dz[1];} // 도마 = 고른 크기
+  if(t==='food'&&foodSq){o.t='foodr';delete o.d;o.w=OBJ.foodr.w;o.h=OBJ.foodr.h;o.r=0;} // 사각 음식물투입구
+  foodSq=false;domaSz=0; // 한 번 넣으면 보조 고르기는 처음대로 (본앱과 같게)
   D.objs.push(o);attach(o);var sk=sinkOf(o);if(sk&&Math.abs(o.x-sk.x)*view.s<20)o.x=sk.x;setMode('sel');objKeys(o);}
 function objKeys(o){var sk=sinkOf(o);if(sk)return faucetKeys(o,sk);
   var T=OBJ[o.t],B=objRef(o);sel={o:o};
   var cap=isCap(o),CD=cap?capDL(o):null;
   var Fd=(T.d?[{k:'d',label:'Φ 지름',v:Math.round(o.d)}]:cap?[{k:'d',label:'Φ',v:Math.round(CD[0])},{k:'L',label:'중심 거리',v:Math.round(CD[1])}]
     :[{k:'w',label:'가로',v:Math.round(o.w)},{k:'h',label:'세로',v:Math.round(o.h)},{k:'R',label:'R',v:Math.round(objR(o))}]).concat(posFields(o,B));
-  var fz=o.t==='sink'?D.objs.filter(function(q){return q.t==='faucet'&&q.on===o.id;}).map(function(q){return{q:q,dx:q.x-o.x,dy:sinkBack(o)-q.y};}):[]; // 붙은 수전은 싱크볼 기준 자리 그대로
+  var fz=SK(o)?D.objs.filter(function(q){return q.t==='faucet'&&q.on===o.id;}).map(function(q){return{q:q,dx:q.x-o.x,dy:sinkBack(o)-q.y};}):[]; // 붙은 수전은 싱크볼 기준 자리 그대로
   var ap=function(v){if(T.d){if(v.d)o.d=v.d;}else if(cap){var hor=o.w>=o.h,d=v.d||CD[0],L=Math.max(0,v.L);o.w=hor?d+L:d;o.h=hor?d:d+L;o.r=d/2;}
     else{if(v.w)o.w=v.w;if(v.h)o.h=v.h;o.r=Math.max(0,Math.min(v.R,o.w/2,o.h/2));}posApply(o,B,v);
     fz.forEach(function(z){z.q.x=o.x+z.dx;z.q.y=sinkBack(o)-z.dy;});render();};
   var again=function(){objKeys(o);},ex=[posToggle(B,ap,again)];
   if(!T.d)ex=ex.concat(rotBtns(o,ap,again));
-  if(o.t==='sink')ex.push({label:o.ng?'둘레 고스라 없음 ⇄':'둘레 고스라 ✓ ⇄',fn:function(){snap();if(o.ng)delete o.ng;else o.ng=true;this.label=o.ng?'둘레 고스라 없음 ⇄':'둘레 고스라 ✓ ⇄';keysRender();render();save();}});
+  if(SK(o))ex.push({label:o.ng?'둘레 고스라 없음 ⇄':'둘레 고스라 ✓ ⇄',fn:function(){snap();if(o.ng)delete o.ng;else o.ng=true;this.label=o.ng?'둘레 고스라 없음 ⇄':'둘레 고스라 ✓ ⇄';keysRender();render();save();}});
   keysOpen({title:T.nm+(B?' (mm)':' — 조각 안으로 끌어 놓으세요'),fields:Fd,live:ap,extra:ex.concat([{label:'🗑 삭제',cls:'del',fn:delSel}]).filter(Boolean),ok:function(v){ap(v);sel=null;}});}
 function faucetKeys(o,s){sel={o:o};var side=o.x>=s.x?1:-1,back=function(){return sinkBack(s);};
   var Fd=[{k:'d',label:'Φ 지름',v:Math.round(o.d)},{k:'dx',label:'싱크 센터→수전',v:Math.round(Math.abs(o.x-s.x))},{k:'dy',label:'싱크 뒷변→수전',v:Math.round(back()-o.y)}];
@@ -744,6 +755,39 @@ function doSplit(sp){var c=splitCalc(sp),p=sp.p;if(!c.Q){toast('여기서는 자
   carryOf(mv).forEach(function(q){moveBy(q,cp(q),dx,dy);});mv.x0+=dx;mv.y0+=dy;
   sel=null;setMode('sel');fit();save();toast('두 조각으로 나눴습니다 (100 띄움) · 끌어서 붙이세요',2400);}
 
+// 결합(본앱 "결합"과 같게, 2026-11-30): 맞닿은 두 조각 → 한 조각, 맞붙은 변은 없앰. 변 가공·R은 남는 자리 그대로
+var joinA=null;
+function revF(f,L){var o={};['g','s','j'].forEach(function(k){var r=rangeOf(f[k],L);if(!r)return;o[k]=(r[0]<=0.5&&r[1]>=L-0.5)?true:[Math.round(L-r[1]),Math.round(L-r[0])];});if(o.j&&f.jf)o.jf=true;return o;}
+function catF(f1,L1,f2,L2){var o={};['g','s','j'].forEach(function(k){var a=rangeOf(f1[k],L1),b=rangeOf(f2[k],L2);if(!a&&!b)return;var lo=a?a[0]:L1+b[0],hi=b?L1+b[1]:a[1];
+  o[k]=(lo<=0.5&&hi>=L1+L2-0.5)?true:[Math.round(lo),Math.round(hi)];});if(o.j&&(f1.jf||f2.jf))o.jf=true;return o;}
+function joinTap(sx,sy){var w=S2W(sx,sy),p=pieceAt(w[0],w[1])||((hitEdge(sx,sy)||{}).p);if(!p||p.circ||!p.closed){toast('닫힌 조각 안을 누르세요');return;}
+  if(!joinA||D.pieces.indexOf(joinA)<0){joinA=p;sel={p:p,w:true};render();return;}
+  if(p===joinA){joinA=null;sel=null;render();return;}
+  var r=joinPieces(joinA,p);if(!r){toast('두 조각이 변으로 맞닿아 있어야 합칠 수 있어요',2400);return;}
+  snap();var i=D.pieces.indexOf(joinA);r.id=joinA.id;D.pieces[i]=r;D.pieces.splice(D.pieces.indexOf(p),1);joinA=null;sel=null;render();save();toast('한 조각으로 합쳤습니다 · ↶ 로 되돌리기',1800);}
+function joinPieces(A,B){var E=function(q){return 0.6;},near=function(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])<0.6;};
+  function loop(p){var L=edgeList(p),n=L.pts.length,ar=0,R=roundInfo(p),P=L.pts.map(function(q){return q.slice();}),fs=L.fs.slice(),Ls=L.S.map(function(s){return s.L;});
+    for(var i=0;i<n;i++){var a=P[i],b=P[(i+1)%n];ar+=a[0]*b[1]-b[0]*a[1];}
+    var rv={};P.forEach(function(q,i){if(p.r&&p.r[i])rv[q[0]+','+q[1]]={r:p.r[i],c:p.rc&&p.rc[i]};});
+    if(ar<0){P.reverse();var f2=[],L2=[];for(var j=0;j<n;j++){var k=(n-2-j+n)%n;f2.push(revF(fs[k],Ls[k]));L2.push(Ls[k]);}fs=f2;Ls=L2;} // 시계 방향으로 맞춤
+    return{P:P,fs:fs,rv:rv};}
+  var a=loop(A),b=loop(B),segs=[];
+  function cut(o,other,tag){var n=o.P.length;for(var i=0;i<n;i++){var p0=o.P[i],p1=o.P[(i+1)%n],u=unit(p0,p1),L=u[2],ts=[0,L];
+      other.P.forEach(function(q){var t=(q[0]-p0[0])*u[0]+(q[1]-p0[1])*u[1],d=Math.abs((q[0]-p0[0])*u[1]-(q[1]-p0[1])*u[0]);if(d<0.6&&t>0.6&&t<L-0.6)ts.push(t);});
+      ts.sort(function(x,y){return x-y;});for(var j=0;j<ts.length-1;j++){if(ts[j+1]-ts[j]<0.6)continue;
+        segs.push({a:[p0[0]+u[0]*ts[j],p0[1]+u[1]*ts[j]],b:[p0[0]+u[0]*ts[j+1],p0[1]+u[1]*ts[j+1]],f:subF(o.fs[i],L,ts[j],ts[j+1]),tag:tag});}}}
+  cut(a,b,'A');cut(b,a,'B');
+  var gone=0;segs.forEach(function(s){if(s.x)return;segs.forEach(function(t){if(t.x||t===s||t.tag===s.tag)return;if(near(s.a,t.b)&&near(s.b,t.a)){s.x=t.x=1;gone++;}});});
+  if(!gone)return null;var left=segs.filter(function(s){return !s.x;});if(left.length<3)return null;
+  var chain=[left[0]];left[0].u=1;while(chain.length<left.length){var e=chain[chain.length-1].b,nx=null;left.forEach(function(s){if(!nx&&!s.u&&near(s.a,e))nx=s;});if(!nx)break;nx.u=1;chain.push(nx);}
+  if(chain.length!==left.length||!near(chain[chain.length-1].b,chain[0].a))return null; // 한 바퀴로 안 이어지면(구멍·두 덩어리) 못 합침
+  var P=[],F=[];chain.forEach(function(s){var L=Math.hypot(s.b[0]-s.a[0],s.b[1]-s.a[1]);
+    if(P.length){var k=P.length-1,pa=P[k],pd=unit(pa.a,pa.b),cr=pd[0]*(s.b[1]-s.a[1])/L-pd[1]*(s.b[0]-s.a[0])/L;if(Math.abs(cr)<1e-4){F[k]=catF(F[k],pd[2],s.f,L);pa.b=s.b;return;}} // 일직선이면 한 변으로
+    P.push({a:s.a,b:s.b});F.push(s.f);});
+  if(P.length>2){var l=P[P.length-1],f0=P[0],ld=unit(l.a,l.b),fd=unit(f0.a,f0.b);if(Math.abs(ld[0]*fd[1]-ld[1]*fd[0])<1e-4){F[0]=catF(F[P.length-1],ld[2],F[0],fd[2]);P[0]={a:l.a,b:f0.b};P.pop();F.pop();}}
+  var pts=P.map(function(s){return[Math.round(s.a[0]*10)/10,Math.round(s.a[1]*10)/10];}),R={},C={};
+  pts.forEach(function(q,i){var k=q[0]+','+q[1],v=a.rv[k]||b.rv[k];if(v){R[i]=v.r;if(v.c)C[i]=1;}});
+  return mkPiece(pts,F,true,R,C,A.rect&&B.rect);}
 // 조각 회전: 상자 가운데 둘레로 (안의 객체·표기도 같이)
 function rotatePiece(p,dg){var B=pbox(p),cx=(B.l+B.r)/2,cy=(B.t+B.b)/2,C=carryOf(p),R=function(x,y){var r=rotPt(x,y,cx,cy,dg);return[Math.round(r[0]*10)/10,Math.round(r[1]*10)/10];};
   var o=R(p.x0,p.y0);p.x0=o[0];p.y0=o[1];p.e.forEach(function(e){e.a=Math.round((((e.a+dg)%360)+360)%360*1000)/1000;});
@@ -804,7 +848,7 @@ function eraseAt(sx,sy){var n=D.ann.length,gone={},keep=D.ann.filter(function(a)
   if(keep.length===n)return;if(!drag.erased){snap();drag.erased=true;}D.ann=keep;render();}
 function dragStart(g){drag.g=g;drag.orig=cp(g.r);var C=[];
   if(g.k==='a'&&g.r.t==='pen')D.ann.forEach(function(q){if(q.t==='mk'&&q.on===g.r.id)C.push(q);}); // 펜 그림을 옮기면 붙은 가공 표시도
-  if(g.k==='o'&&g.r.t==='sink')D.objs.forEach(function(q){if(q.t==='faucet'&&q.on===g.r.id)C.push(q);});
+  if(g.k==='o'&&SK(g.r))D.objs.forEach(function(q){if(q.t==='faucet'&&q.on===g.r.id)C.push(q);});
   if(g.k==='p'){C=carryOf(g.r);
     drag.ov=verts(g.r);drag.others=[];D.pieces.forEach(function(q){if(q!==g.r&&!q.circ)drag.others=drag.others.concat(verts(q));});}
   drag.carry=C.map(function(q){return{r:q,o:cp(q)};});}
@@ -836,8 +880,8 @@ svg.addEventListener('pointermove',function(e){var q=P[e.pointerId];if(!q)return
 function up(e){var q=P[e.pointerId];delete P[e.pointerId];if(pinch){if(Object.keys(P).length<2)pinch=null;drag=null;penLive=null;return;}if(!q||!drag)return;var d=drag;drag=null;
   if(d.erase){if(d.erased)save();return;}
   if(d.mk){mkLive=null;var M=d.mk;if(!M.O){var W=M.why;
-      if(W&&W.o&&W.o.t==='sink'&&mode==='pen:s'){snap();if(W.o.ng)delete W.o.ng;else W.o.ng=true;save();toast('싱크볼 둘레 고스라 '+(W.o.ng?'뺌':'넣음'),1600);} // 싱크볼 둘레 = 고스라 넣기/빼기
-      else toast(W&&W.o?OBJ[W.o.t].nm+' 둘레에는 '+(W.o.t==='sink'?'고스라만 (▲ 고스라 펜으로 누르기)':'가공 표시를 넣지 않습니다'):W&&W.c?'원형·타원 둘레에는 아직 넣을 수 없어요':'밝게 보이는 조각 변 위에서 시작하세요',2400);
+      if(W&&W.o&&SK(W.o)&&mode==='pen:s'){snap();if(W.o.ng)delete W.o.ng;else W.o.ng=true;save();toast(OBJ[W.o.t].nm+' 둘레 고스라 '+(W.o.ng?'뺌':'넣음'),1600);} // 싱크볼·세면볼 둘레 = 고스라 넣기/빼기
+      else toast(W&&W.o?OBJ[W.o.t].nm+' 둘레에는 '+(SK(W.o)?'고스라만 (▲ 고스라 펜으로 누르기)':'가공 표시를 넣지 않습니다'):W&&W.c?'원형·타원 둘레에는 아직 넣을 수 없어요':'밝게 보이는 조각 변 위에서 시작하세요',2400);
       render();return;}
     if(M.O.pen){var tapAll=!d.moved||Math.abs(M.u-M.u0)<2;if(!M.O.pen.id)M.O.pen.id=nid();snap();D.ann.push(mkMake(M,tapAll));save();render();
       toast(FLAG[M.k]+' 넣음 (펜 그림'+(tapAll?' 전체':'')+') · 눌러서 반대쪽·삭제',1800);return;}
@@ -878,6 +922,7 @@ function tap(sx,sy){
   if(mode==='circ'){circTap(sx,sy);return;}
   if(mode==='ell'){circTap(sx,sy,true);return;}
   if(mode==='trim'){trimTap(sx,sy);return;}
+  if(mode==='join'){joinTap(sx,sy);return;}
   if(mode==='hole'){placeTap(holeSub,sx,sy);return;}
   if(mode.indexOf('place:')===0){placeTap(mode.slice(6),sx,sy);return;}
   if(mode==='round'){roundTap(sx,sy);return;}
@@ -973,9 +1018,13 @@ function toSimplecad(){
   D.objs.forEach(function(o){if(OBJ[o.t].d){mk('circle',{cx:o.x,cy:o.y,r:o.d/2,holeType:o.t});return;}var x=o.x-o.w/2,y=o.y-o.h/2,w=o.w,h=o.h,g='grp'+id,
     rd=rotOf(o)*Math.PI/180,RP=function(px,py){return rotPt(px,py,o.x,o.y,rotOf(o));};
     var rr=objR(o);
-    if(o.t==='sink'){mk('rect',{x:x,y:y,w:w,h:h,rotation:rd,cornerType:rr>0?'fillet':'none',cornerSize:rr,groupId:g,groupRole:'main',applianceType:'sink'});
-      if(!o.ng)[['top',x,y,x+w,y,-1],['bottom',x,y+h,x+w,y+h,1],['left',x,y,x,y+h,1],['right',x+w,y,x+w,y+h,-1]].forEach(function(q){var a=RP(q[1],q[2]),b=RP(q[3],q[4]);
+    if(SK(o)||o.t==='doma'){var R0={x:x,y:y,w:w,h:h,rotation:rd,cornerType:rr>0?'fillet':'none',cornerSize:rr,groupId:g,groupRole:'main',applianceType:o.t==='doma'?'doma':'sink'};
+      if(o.t==='basin')R0.basin=true; // 세면볼 = 싱크볼 묶음 + basin
+      if(o.t==='doma'){var lo=Math.min(w,h),hi=Math.max(w,h),bi=0,bd=Infinity;DOMA.forEach(function(z,i){var d=Math.abs(z[0]-lo)+Math.abs(z[1]-hi);if(d<bd){bd=d;bi=i;}});R0.domaKey='doma'+(bi+1);}
+      mk('rect',R0);
+      if(!o.ng||o.t==='doma')[['top',x,y,x+w,y,-1],['bottom',x,y+h,x+w,y+h,1],['left',x,y,x,y+h,1],['right',x+w,y,x+w,y+h,-1]].forEach(function(q){var a=RP(q[1],q[2]),b=RP(q[3],q[4]);
         mk('gosramark',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],outward:q[5],groupId:g,groupRole:q[0],hideDims:{dist:true}});});}
+    else if(o.t==='foodr')mk('rect',{x:x,y:y,w:w,h:h,rotation:rd,cornerType:'none',cornerSize:0,groupId:g,groupRole:'main',applianceType:'hole',food:true}); // 사각 음식물투입구
     else if(isCap(o)){var cd=capDL(o);mk('rect',{x:x,y:y,w:w,h:h,rotation:rd,cornerType:'fillet',cornerSize:cd[0]/2,groupId:g,groupRole:'main',applianceType:'hole',capsule:true});}
     else mk('rect',{x:x,y:y,w:w,h:h,rotation:rd,cornerType:rr>0?'fillet':'none',cornerSize:rr,groupId:g,groupRole:'main',applianceType:o.t});});
   D.ann.forEach(function(a){
