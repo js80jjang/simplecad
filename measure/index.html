@@ -109,6 +109,15 @@ header .site b{color:var(--gold)}
 #ask .box{width:min(92vw,420px);background:var(--pn);border:1px solid var(--gold);border-radius:12px;padding:14px}
 #ask b{color:var(--gold)}
 #ask .row2{margin-top:12px}
+/* 설치 안내 (카톡 안 브라우저·아이폰 Safari·안드로이드) */
+#inst{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:18;display:none;flex-direction:column;align-items:center}
+#inst .ib{width:100%;max-width:440px;background:var(--pn);border:2px solid var(--gold);border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+#inst b{color:var(--gold);font-size:15px}
+#inst-d{color:var(--tx);font-size:13.5px;line-height:1.6;margin-top:6px}
+#inst-d .k{display:inline-block;background:var(--in);border:1px solid var(--bd);border-radius:6px;padding:0 6px;margin:0 2px;color:#fff}
+#inst .ir{display:flex;gap:8px;margin-top:10px}#inst .ir button{flex:1;padding:10px}
+#inst-arrow{display:none;color:var(--gold);font-size:30px;line-height:1;margin-top:4px;animation:ib 1s ease-in-out infinite alternate}
+@keyframes ib{to{transform:translateY(6px)}}
 .toast{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--gold);color:#060B16;font-weight:700;padding:9px 16px;border-radius:20px;z-index:40;display:none;max-width:90vw;text-align:center}
 </style>
 </head>
@@ -143,6 +152,7 @@ header .site b{color:var(--gold)}
     <label>메모<textarea id="i-memo" placeholder="벽 상태, 고객 요청 등"></textarea></label>
     <label>현장 사진 <button id="b-photo" style="margin-left:6px;padding:4px 10px;font-size:13px">📷 추가</button><input type="file" id="f-photo" accept="image/*" multiple style="display:none"></label>
     <div class="photos" id="photos"></div>
+    <button id="b-inst" style="margin-top:16px;width:100%;padding:11px">📲 앱 설치 방법</button>
     <div style="color:var(--tx3);font-size:11.5px;margin-top:14px;line-height:1.6">위 "💾 저장"으로 이 휴대폰에 보관하고 "📂 열기"로 다시 엽니다. 인터넷이 되면 항상 최신 버전으로 열립니다.<br>심플 실측 v<span id="ver"></span></div>
   </div>
 </div>
@@ -162,10 +172,11 @@ header .site b{color:var(--gold)}
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<div id="inst"><div class="ib"><b id="inst-t"></b><div id="inst-d"></div><div class="ir"><button id="inst-go" class="gold"></button><button id="inst-x">닫기</button></div></div><div id="inst-arrow">⬇</div></div>
 <script src="../mall-catalog.js"></script>
 <script>
 'use strict';
-var VER='2026.11.30 (3)';
+var VER='2026.11.30 (4)';
 document.getElementById('ver').textContent=VER;
 var OBJ={sink:{nm:'싱크볼',i:'🚰',w:828,h:432,r:24},cook:{nm:'쿡탑',i:'🔥',w:560,h:480,r:0},dish:{nm:'식기세척기',i:'🍽',w:470,h:460,r:0},food:{nm:'음식물투입구',i:'♻️',d:160},
   faucet:{nm:'수전',i:'💧',d:35},outlet:{nm:'콘센트',i:'🔌',d:70},hole:{nm:'사각타공',i:'▭',w:200,h:50,r:0},cap:{nm:'캡슐타공',i:'⬭',w:131,h:60,r:30},
@@ -1082,6 +1093,29 @@ function save(){clearTimeout(save.t);save.t=setTimeout(function(){if(!D.pieces.l
 window.addEventListener('resize',function(){renderRail();render();});
 savedSig=sig();renderRail();render(); // 새로고침 = 빈 첫 화면 (자동 저장본 'doc2'는 지우지 않음 → 열기에서 "마지막 작업 이어서")
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+// ── 설치 안내 (2026-11-30 사용자 요청 "iOS에도 설치") ──
+//   카톡 안 브라우저 = 설치 메뉴가 없음 → "Safari·크롬으로 열기"(kakaotalk://web/openExternal) / 아이폰 Safari·크롬 = 공유 → 홈 화면에 추가 /
+//   안드로이드 크롬 = beforeinstallprompt "앱 설치". 홈 화면 앱으로 열렸으면 안 띄움, "닫기"면 3일 동안 안 띄움(현장 정보 창 "📲 앱 설치 방법"으로 다시)
+var instEv=null,UA=navigator.userAgent||'';
+var IS_IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),IS_KAKAO=/KAKAOTALK/i.test(UA),IS_AND=/Android/i.test(UA),
+  IS_APP=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();instEv=e;if($('inst').style.display==='flex')instShow(true);});
+function instShow(force){if(IS_APP&&!force)return;var t,d,go=null,arrow=false;
+  if(IS_KAKAO){t='카톡 안에서는 설치가 안 돼요';d='아래 단추로 '+(IS_IOS?'<b>Safari</b>':'<b>크롬</b>')+'에서 연 다음 설치하세요.';
+    go={l:IS_IOS?'🧭 Safari로 열기':'🌐 크롬으로 열기',fn:function(){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);}};}
+  else if(IS_APP){t='이미 설치된 앱으로 쓰는 중이에요';d='바탕화면의 "심플 실측" 아이콘으로 여시면 됩니다.';}
+  else if(IS_IOS){t='📲 아이폰에 앱으로 설치';d='화면 아래(아이패드는 위)의 공유 단추 <span class="k">□↑</span> → <span class="k">홈 화면에 추가</span> → <span class="k">추가</span>'+
+    (/CriOS/.test(UA)?'<br><small>크롬이면 주소창 옆 공유 단추에서 똑같이 하세요.</small>':'<br><small>그다음 바탕화면의 "심플 실측" 아이콘으로 여세요.</small>');arrow=!/iPad/.test(UA)&&!/CriOS/.test(UA);}
+  else if(instEv){t='📲 앱으로 설치';d='설치하면 바탕화면 아이콘으로 바로 열리고, 인터넷이 없어도 열립니다.';go={l:'📲 앱 설치',fn:function(){var e=instEv;instEv=null;e.prompt();e.userChoice.then(function(){instHide();});}};}
+  else if(IS_AND){t='📲 앱으로 설치';d='오른쪽 위 <span class="k">⋮</span> → <span class="k">홈 화면에 추가</span>(또는 <span class="k">앱 설치</span>)';}
+  else{t='📲 휴대폰에 설치';d='휴대폰에서 이 주소를 열고 아이폰은 공유 → 홈 화면에 추가, 안드로이드는 ⋮ → 홈 화면에 추가.';}
+  $('inst-t').textContent=t;$('inst-d').innerHTML=d;$('inst-go').style.display=go?'':'none';$('inst-go').textContent=go?go.l:'';$('inst-go').onclick=go?go.fn:null;
+  $('inst-arrow').style.display=arrow?'block':'none';$('inst').style.display='flex';}
+function instHide(){$('inst').style.display='none';}
+$('b-inst').onclick=function(){$('info').style.display='none';render();instShow(true);};
+$('inst-x').onclick=function(){instHide();try{localStorage.setItem('sm_inst_hide',String(Date.now()));}catch(e){}};
+(function(){if(IS_APP)return;var h=0;try{h=+localStorage.getItem('sm_inst_hide')||0;}catch(e){}if(!IS_KAKAO&&Date.now()-h<3*864e5)return;if(!IS_IOS&&!IS_AND&&!IS_KAKAO)return; // PC에선 안 띄움
+  setTimeout(function(){instShow(false);},1200);})();
 </script>
 </body>
 </html>

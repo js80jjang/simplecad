@@ -72,6 +72,9 @@
   `doma` 도마(`DOMA` 3 크기, 보조 단추 `domaSz`, 안쪽 빗금 + 둘레 고스라 늘, 내보내기 rect applianceType doma + `domaKey` doma1~3 + gosramark 4개) /
   음식물투입구 보조 단추 원형·사각(`foodSq` → 객체 `foodr` 202×264, 내보내기 사각 타공 rect + `food:true`) — 넣으면 보조 고르기는 처음대로.
   편집 `join` 결합(`joinTap`→`joinPieces`: 두 조각 시계 방향 맞춤(`revF`), 서로 꼭짓점에서 변 나눔, 맞붙은(반대 방향 같은) 변 지우고 한 바퀴로 이음, 일직선 변 합침(`catF`), R은 꼭짓점 자리로)
+- 설치 안내(2026-11-30 사용자 요청 "iOS에도 설치"): 아래 `#inst` 상자(`instShow`) — 카톡 안 브라우저(UA KAKAOTALK) = "Safari/크롬으로 열기"(`kakaotalk://web/openExternal?url=`) /
+  아이폰(iPad 데스크톱 UA 포함) = 공유 □↑ → 홈 화면에 추가 + 아래 화살표 / 안드로이드 = `beforeinstallprompt` "📲 앱 설치" 또는 ⋮ 안내. 설치 앱(standalone)·PC에선 자동으로 안 띄움,
+  닫으면 3일(localStorage `sm_inst_hide`), 현장 정보 창 "📲 앱 설치 방법"(`#b-inst`)으로 다시. 미리보기 주소(raw.githack)는 첫 영어 안내가 있음 → 정식 주소는 main 합친 뒤
 - 실측 그림 → 사진(2026-11-30 사용자 확정 "자유 모드 그림을 심플 캐드에서 보이게 = 실측 그림을 사진으로"): 보내기 때 `pngBlob`이 JPEG(0.85) data URL도 돌려주고 →
   `measure.photos` 맨 앞에 `{d,c:'실측 그림',auto:true}`(본앱 `showMeasure` 사진 칸에 보임, 본앱 수정 없음). 받은 파일 열기는 auto 사진을 빼고 읽음(다시 보내면 새로 만듦).
   나중에 본앱에 손그림 도형이 생기면 펜 획을 그 도형으로도 보낼 수 있음
