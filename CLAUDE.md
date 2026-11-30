@@ -1,4 +1,6 @@
-# 심플 캐드 (세라믹 상판 가공비 계산기)
+# OT CUT (세라믹 상판 가공비 계산기)
+
+앱 이름은 **OT CUT**(2026-11-30 사용자 요청, 예전 이름 "심플 캐드"는 모두 없앰 — 새 화면 글자에도 쓰지 않기). 저장소·주소(simplecad)·localStorage 키(scd_)·sw.js 캐시 이름은 그대로, 다음에 Firebase로 옮길 예정
 
 세라믹 상판 도면을 그리고 가공비 견적·도면(PDF)·원판 배치를 만드는 **단일 파일 웹 앱**.
 사용자와의 대화·커밋 메시지는 **한국어**.
@@ -13,7 +15,7 @@
     (주소가 같으면 크롬이 예전 아이콘을 다시 씀). 바탕화면 아이콘은 윈도우 아이콘 캐시 때문에 다시 설치 후에도 남을 수 있음 → `ie4uinit.exe -show` 또는 재부팅. 머리글 로고는 같은 그림의 SVG(index.html 안)
 - 패치 노트: `patch-notes.js`(`window._PATCH_NOTES`, 맨 위가 최신 `{v:'날짜', groups:[{t,items}]}`). 앱을 열 때 안 본 버전이 있으면 팝업
   (`showPatchNotes`, 본 버전 `scd_patch_seen`), 도구줄 "📢 새 소식"으로 전체 보기. **사용자에게 보이는 변경을 올릴 때 맨 위에 새 버전 추가**
-- 로컬 실행: `세라믹 심플 캐드 계산기.bat` → `launch.ps1`(index.html 열기만). 제품 목록은 윤현몰(`mall-catalog.js`)만 씀 — 엑셀 목록 기능은 없앰
+- 로컬 실행: `OT CUT.bat` → `launch.ps1`(index.html 열기만). 제품 목록은 윤현몰(`mall-catalog.js`)만 씀 — 엑셀 목록 기능은 없앰
 
 ## 윤현몰 제품 목록 (`mall-catalog.js`, 자동 생성 — 직접 고치지 않음)
 - `.github/workflows/mall-catalog.yml`이 매일 03:00(KST) `tools/update_mall_catalog.py` 실행 → 바뀌었으면 봇이 커밋·푸시

@@ -1,6 +1,6 @@
 # 윤현몰(younhyunmall.com) 상품 목록 → mall-catalog.js
 # GitHub Actions(.github/workflows/mall-catalog.yml)가 매일 실행하고, 바뀌었으면 커밋함.
-# 심플캐드의 제품명 검색이 이 목록을 씀 (브라우저는 쇼핑몰을 직접 못 읽어서 미리 만들어 둠).
+# OT CUT의 제품명 검색이 이 목록을 씀 (브라우저는 쇼핑몰을 직접 못 읽어서 미리 만들어 둠).
 # 표준 라이브러리만 사용. 직접 실행: python tools/update_mall_catalog.py
 import datetime
 import html

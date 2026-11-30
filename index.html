@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<title>심플 캐드</title>
+<title>OT CUT</title>
 <!-- 앱 설치(PWA): manifest + 서비스 워커(sw.js). http(s)에서만 동작 (PC에서 바로 연 파일은 그대로 일반 웹페이지) -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0A1222">
@@ -252,7 +252,7 @@ canvas{display:block;cursor:crosshair}
 <path d="M120 104 l22 -12 v24z M392 104 l-22 -12 v24z" fill="#ffffff"/>
 <g transform="translate(330 330) rotate(45)"><rect x="-14" y="-70" width="28" height="100" rx="5" fill="#ffffff"/><rect x="-14" y="-70" width="28" height="18" rx="5" fill="#9FB2D4"/><path d="M-14 30 L14 30 L0 58 Z" fill="#E4E9F2"/><path d="M-5 48 L5 48 L0 58 Z" fill="#14284D"/></g>
 </svg>
-</span><span class="hd-name">심플 캐드</span></div>
+</span><span class="hd-name">OT CUT</span></div>
 <div id="main">
 <div id="left">
   <div class="tgl" style="border-top:none;margin-top:0">선택</div>
@@ -4143,7 +4143,7 @@ function importDxf(text){
   parsed.ents.forEach(function(e,ei){
     if(_dxfGet(e,67,'0')==='1')return; // 배치(종이) 공간
     if((_dxfGet(e,8,'')||'').toLowerCase()==='defpoints')return; // 비출력 레이어
-    // 심플캐드에서 내보낸 DXF: 치수·글자·화살표·고스라·졸리컷 레이어는 도형이 아님, 밑면연마 띠는 해치처럼
+    // OT CUT에서 내보낸 DXF: 치수·글자·화살표·고스라·졸리컷 레이어는 도형이 아님, 밑면연마 띠는 해치처럼
     var _lay=(_dxfGet(e,8,'')||'').toUpperCase();
     if(/^SC-(DIM|NOTE|GOSRA|JOLLY|TITLE)$/.test(_lay))return;
     if(_lay==='SC-GRIND'){ // 띠 테두리 폴리선만 읽음 (같은 띠의 해치는 겹치므로 건너뜀)
@@ -13373,7 +13373,7 @@ function showPatchNotes(all){
   });
   var old=document.getElementById('pn-modal');if(old)old.remove();
   var d=document.createElement('div');d.id='pn-modal';
-  d.innerHTML='<div class="pn-box"><div class="pn-head"><b>📢 심플 캐드 새 소식</b><button title="닫기">✕</button></div><div class="pn-body">'+h+'</div><div class="pn-foot"><button>확인</button></div></div>';
+  d.innerHTML='<div class="pn-box"><div class="pn-head"><b>📢 OT CUT 새 소식</b><button title="닫기">✕</button></div><div class="pn-body">'+h+'</div><div class="pn-foot"><button>확인</button></div></div>';
   function close(){try{localStorage.setItem('scd_patch_seen',notes[0].v);}catch(e){}d.remove();}
   d.querySelector('.pn-head button').onclick=close;d.querySelector('.pn-foot button').onclick=close;
   d.addEventListener('mousedown',function(e){if(e.target===d)close();});

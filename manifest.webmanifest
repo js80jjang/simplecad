@@ -1,6 +1,6 @@
 {
-  "name": "심플 캐드 - 세라믹 상판 가공비 계산기",
-  "short_name": "심플 캐드",
+  "name": "OT CUT - 세라믹 상판 가공비 계산기",
+  "short_name": "OT CUT",
   "description": "세라믹 상판 도면·가공비 견적·도면화·온장 배치",
   "id": "./",
   "start_url": "./",
