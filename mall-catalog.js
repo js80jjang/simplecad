@@ -1,6 +1,6 @@
 // 자동 생성 파일 — tools/update_mall_catalog.py (GitHub Actions 매일 실행). 직접 고치지 마세요.
 window._MALL_CATALOG={
-"updated":"2026-11-26",
+"updated":"2026-12-04",
 "source":"https://www.younhyunmall.com",
 "items":[
 {
@@ -1696,6 +1696,39 @@ window._MALL_CATALOG={
 "img":"https://godomall-storage.cdn-nhncommerce.com/88d5aefd6a68f2c9d7629fd244147052/goods/1000004314/image/list/1000004314_list_036.jpg",
 "url":"https://www.younhyunmall.com/goods/goods_view.php?goodsNo=1000004314",
 "cate":"009003"
+},
+{
+"id":"1000007438",
+"name":"블렌드 화이트",
+"en":"BLEND WHITE 3D",
+"size":"1200×2800×6T",
+"price":443500,
+"m2":132000,
+"img":"https://godomall-storage.cdn-nhncommerce.com/88d5aefd6a68f2c9d7629fd244147052/goods/1000007438/image/list/1000007438_list_017.jpg",
+"url":"https://www.younhyunmall.com/goods/goods_view.php?goodsNo=1000007438",
+"cate":"009001"
+},
+{
+"id":"1000007437",
+"name":"블렌드 그레이",
+"en":"BLEND GREY 3D",
+"size":"1200×2800×6T",
+"price":443500,
+"m2":132000,
+"img":"https://godomall-storage.cdn-nhncommerce.com/88d5aefd6a68f2c9d7629fd244147052/goods/1000007437/image/list/1000007437_list_051.jpg",
+"url":"https://www.younhyunmall.com/goods/goods_view.php?goodsNo=1000007437",
+"cate":"009001"
+},
+{
+"id":"1000007436",
+"name":"블렌드 아몬드",
+"en":"BLEND ALMOND 3D",
+"size":"1200×2800×6T",
+"price":443500,
+"m2":132000,
+"img":"https://godomall-storage.cdn-nhncommerce.com/88d5aefd6a68f2c9d7629fd244147052/goods/1000007436/image/list/1000007436_list_063.jpg",
+"url":"https://www.younhyunmall.com/goods/goods_view.php?goodsNo=1000007436",
+"cate":"009001"
 },
 {
 "id":"1000006153",
