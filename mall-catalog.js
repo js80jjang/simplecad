@@ -1,6 +1,6 @@
 // 자동 생성 파일 — tools/update_mall_catalog.py (GitHub Actions 매일 실행). 직접 고치지 마세요.
 window._MALL_CATALOG={
-"updated":"2026-12-04",
+"updated":"2026-12-05",
 "source":"https://www.younhyunmall.com",
 "items":[
 {
@@ -2102,17 +2102,6 @@ window._MALL_CATALOG={
 "m2":121000,
 "img":"https://godomall-storage.cdn-nhncommerce.com/88d5aefd6a68f2c9d7629fd244147052/goods/1000004683/image/list/1000004683_list_083.jpg",
 "url":"https://www.younhyunmall.com/goods/goods_view.php?goodsNo=1000004683",
-"cate":"009001"
-},
-{
-"id":"1000004682",
-"name":"어씨딕 코르텐",
-"en":"ACIDIC CORTEN",
-"size":"1200×2780×6.5T",
-"price":402900,
-"m2":121000,
-"img":"https://godomall-storage.cdn-nhncommerce.com/88d5aefd6a68f2c9d7629fd244147052/goods/1000004682/image/list/1000004682_list_092.jpg",
-"url":"https://www.younhyunmall.com/goods/goods_view.php?goodsNo=1000004682",
 "cate":"009001"
 },
 {
