@@ -1,6 +1,6 @@
 // 자동 생성 파일 — tools/update_mall_catalog.py (GitHub Actions 매일 실행). 직접 고치지 마세요.
 window._MALL_CATALOG={
-"updated":"2026-12-05",
+"updated":"2026-12-08",
 "source":"https://www.younhyunmall.com",
 "items":[
 {
@@ -1391,7 +1391,7 @@ window._MALL_CATALOG={
 },
 {
 "id":"1000006038",
-"name":"발란스 오크레 내추럴",
+"name":"밸런스 오크레 내추럴",
 "en":"BALANCE OCHRE NATURAL",
 "size":"1600×3200×12T",
 "price":1408000,
