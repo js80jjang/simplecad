@@ -1,8 +1,19 @@
 // 자동 생성 파일 — tools/update_mall_catalog.py (GitHub Actions 매일 실행). 직접 고치지 마세요.
 window._MALL_CATALOG={
-"updated":"2026-12-08",
+"updated":"2026-12-16",
 "source":"https://www.younhyunmall.com",
 "items":[
+{
+"id":"1000007526",
+"name":"더스티 로즈 매트 레더",
+"en":"DUSTY ROSE MATTE LEATHER",
+"size":"1600×3200×12T",
+"price":1858500,
+"m2":363000,
+"img":"https://godomall-storage.cdn-nhncommerce.com/88d5aefd6a68f2c9d7629fd244147052/goods/1000007526/image/list/1000007526_list_092.jpg",
+"url":"https://www.younhyunmall.com/goods/goods_view.php?goodsNo=1000007526",
+"cate":"009003"
+},
 {
 "id":"1000007305",
 "name":"무쉘카크 내추럴",
@@ -252,7 +263,7 @@ window._MALL_CATALOG={
 "size":"1600×3200×12T",
 "price":732100,
 "m2":143000,
-"img":"https://godomall-storage.cdn-nhncommerce.com/88d5aefd6a68f2c9d7629fd244147052/goods/1000006419/image/list/1000006419_list_040.jpg",
+"img":"https://godomall-storage.cdn-nhncommerce.com/88d5aefd6a68f2c9d7629fd244147052/goods/1000006419/image/list/1000006419_list_094.jpg",
 "url":"https://www.younhyunmall.com/goods/goods_view.php?goodsNo=1000006419",
 "cate":"009003"
 },
